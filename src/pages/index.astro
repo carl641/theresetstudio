@@ -1,0 +1,808 @@
+---
+import { Icon } from 'astro-icon/components';
+import Base from '../layouts/Base.astro';
+import Reveal from '../components/Reveal.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { site, cta } from '../data/site';
+import { bySlug, displayName } from '../data/services';
+import { membershipBenefits } from '../data/memberships';
+import { getCollection } from 'astro:content';
+
+/* The hero card is the studio's signature service; the four beside it are the
+   rest of the featured set. Five services, five cells, no empty tiles. */
+const hero = bySlug('contrast-therapy')!;
+const grid = ['infrared-sauna', 'cold-plunge', 'red-light-therapy', 'chiropractic-consultation'].map(
+  (slug) => bySlug(slug)!
+);
+
+const focus = [
+  'Nervous system regulation',
+  'Sleep quality',
+  'Recovery and performance',
+  'Pain and mobility',
+  'Inflammation',
+  'Women’s wellness',
+  'Perimenopause and menopause',
+  'Longevity',
+];
+
+const loop = [
+  {
+    name: 'Heat',
+    meta: '15 minutes',
+    body: 'Infrared warms tissue directly. Vessels open, muscle lets go, and your breathing slows without being told to.',
+  },
+  {
+    name: 'Cold',
+    meta: '2 to 3 minutes',
+    body: 'A short, sharp ask. The useful part is not endurance, it is practising the return to calm while your body argues.',
+  },
+  {
+    name: 'Rest',
+    meta: '10 minutes',
+    body: 'The part most people skip and the part that matters. Warm, still, and left alone while your system finds baseline.',
+  },
+];
+
+const posts = (await getCollection('education'))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+const [lead, ...rest] = posts;
+
+const fmt = (d: Date) =>
+  d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+---
+
+<Base
+  title={site.name}
+  description={site.description}
+  schema={[
+    {
+      '@type': 'WebSite',
+      name: site.name,
+      url: 'https://www.theresetstudio.com',
+    },
+  ]}
+>
+  <!-- 1. Hero: asymmetric split -->
+  <section class="hero">
+    <div class="shell hero-inner">
+      <div class="hero-copy">
+        <h1>Where your body learns to <span class="em">recover</span>.</h1>
+        <p class="lede hero-lede">
+          Contrast therapy, infrared sauna, cold plunge and chiropractic care in one calm space,
+          built around nervous system regulation.
+        </p>
+        <div class="hero-actions">
+          <a href={site.bookingUrl} class="btn">{cta.book}</a>
+          <a href="/services/" class="btn btn-ghost">{cta.services}</a>
+        </div>
+      </div>
+
+      <div class="hero-media media">
+        <img
+          src="/media/field-thermal.webp"
+          alt="Abstract light study moving from deep green through to ember, the temperature range of a contrast therapy session"
+          width="1400"
+          height="1900"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Positioning band -->
+  <section class="creed">
+    <div class="shell">
+      <Reveal class="creed-copy">
+        <h2>We are not in the relaxation business.</h2>
+        <p>
+          Relaxation is a pleasant side effect. What we actually work on sits underneath it: the
+          pace of your nervous system, the quality of your sleep, how quickly you recover from
+          load, and how well your body clears what it needs to clear. Every therapy in the studio
+          was chosen because there is real evidence behind it and because it works better
+          alongside the others than it does alone.
+        </p>
+        <p class="creed-line">{site.tagline}</p>
+      </Reveal>
+
+      <Reveal class="creed-focus" delay={90}>
+        <ul>
+          {focus.map((f) => <li>{f}</li>)}
+        </ul>
+      </Reveal>
+    </div>
+  </section>
+
+  <!-- 3. Featured services: asymmetric bento, five cells for five services -->
+  <section class="section services-home">
+    <div class="shell">
+      <Reveal class="sec-head">
+        <h2>Start with the ones people come back for.</h2>
+        <a href="/services/" class="link">
+          All fourteen services
+          <Icon name="ph:arrow-right" size={16} />
+        </a>
+      </Reveal>
+
+      <div class="bento">
+        <Reveal class="bento-hero">
+          <article class="feature">
+            <a class="feature-link" href={`/services/${hero.slug}/`}>
+              <span class="visually-hidden">{hero.name}</span>
+            </a>
+            <img src={hero.media} alt="" loading="lazy" decoding="async" width="1400" height="1900" />
+            <div class="feature-body">
+              <p class="feature-eyebrow">The signature session</p>
+              <h3>{hero.name}</h3>
+              <p class="feature-tagline">{hero.summary}</p>
+              <span class="feature-more">
+                {hero.duration}
+                <Icon name="ph:arrow-right" size={16} />
+              </span>
+            </div>
+          </article>
+        </Reveal>
+
+        <div class="bento-grid">
+          {
+            grid.map((s, i) => (
+              <Reveal delay={60 + i * 60}>
+                <ServiceCard service={s} />
+              </Reveal>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. The contrast loop: staggered sequence on a hairline -->
+  <section class="section band loop">
+    <div class="shell">
+      <Reveal>
+        <h2 class="loop-title">What a reset actually looks like.</h2>
+        <p class="loop-sub">
+          Sixty minutes, three rounds, and a guide who sets the pace with you rather than at you.
+        </p>
+      </Reveal>
+
+      <ol class="loop-list">
+        {
+          loop.map((step, i) => (
+            <Reveal as="li" class="loop-step" delay={i * 90}>
+              <p class="loop-name">{step.name}</p>
+              <p class="loop-meta">{step.meta}</p>
+              <p class="loop-body">{step.body}</p>
+            </Reveal>
+          ))
+        }
+      </ol>
+
+      <Reveal class="loop-foot" delay={140}>
+        <a href="/services/contrast-therapy/" class="link">
+          More on contrast therapy
+          <Icon name="ph:arrow-right" size={16} />
+        </a>
+      </Reveal>
+    </div>
+  </section>
+
+  <!-- 5. Practitioner: portrait and copy -->
+  <section class="section practitioner">
+    <div class="shell practitioner-inner">
+      <Reveal class="practitioner-media">
+        <div class="media media-arch">
+          <img
+            src="/media/portrait-placeholder.webp"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            width="1000"
+            height="1300"
+          />
+        </div>
+      </Reveal>
+
+      <Reveal class="practitioner-copy" delay={90}>
+        <h2>Clinical care, in the same room as your recovery.</h2>
+        <p>
+          {site.practitioner.name} is a chiropractic physician and the founder of the studio. She
+          built The Reset Studio because she kept meeting people whose recovery was scattered
+          across four buildings and five providers who never spoke to each other.
+        </p>
+        <p>
+          Chiropractic services are provided by {site.clinicalEntity}, an independent professional
+          practice operating inside the studio. For you it is one visit, one schedule and one plan.
+          The distinction is legal and clinical, not something you have to manage.
+        </p>
+        <div class="practitioner-actions">
+          <a href="/about/" class="btn btn-ghost">Meet Dr. Ellis</a>
+          <a href="/services/chiropractic-consultation/" class="link">
+            Chiropractic consultation
+            <Icon name="ph:arrow-right" size={16} />
+          </a>
+        </div>
+      </Reveal>
+    </div>
+  </section>
+
+  <!-- 6. Membership -->
+  <section class="section-tight membership-home">
+    <div class="shell">
+      <Reveal class="member-panel">
+        <div class="member-copy">
+          <h2>The therapies work cumulatively. So does membership.</h2>
+          <p>
+            One sauna is pleasant. Two sessions a week for three months is a different thing
+            entirely, and membership is how people actually get there rather than intending to.
+          </p>
+          <a href="/memberships/" class="btn">{cta.memberships}</a>
+        </div>
+        <ul class="member-list">
+          {
+            membershipBenefits.map((b) => (
+              <li>
+                <h3>{b.title}</h3>
+                <p>{b.body}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </Reveal>
+    </div>
+  </section>
+
+  <!-- 7. Education preview: one lead, two supporting -->
+  {
+    posts.length > 0 && (
+      <section class="section education-home">
+        <div class="shell">
+          <Reveal class="sec-head">
+            <h2>Worth understanding before you book.</h2>
+            <a href="/education/" class="link">
+              All articles
+              <Icon name="ph:arrow-right" size={16} />
+            </a>
+          </Reveal>
+
+          <div class="edu-grid">
+            <Reveal class="edu-lead">
+              <a href={`/education/${lead.id}/`}>
+                <div class="media edu-lead-media">
+                  <img
+                    src={lead.data.image ?? '/media/field-paper.webp'}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    width="1600"
+                    height="1000"
+                  />
+                </div>
+                <p class="edu-meta">
+                  {lead.data.topic} <span class="edu-dot">·</span> {fmt(lead.data.date)}
+                </p>
+                <h3>{lead.data.title}</h3>
+                <p class="edu-excerpt">{lead.data.description}</p>
+              </a>
+            </Reveal>
+
+            <ul class="edu-rest">
+              {rest.map((p, i) => (
+                <Reveal as="li" delay={80 + i * 80}>
+                  <a href={`/education/${p.id}/`}>
+                    <p class="edu-meta">
+                      {p.data.topic} <span class="edu-dot">·</span> {fmt(p.data.date)}
+                    </p>
+                    <h3>{p.data.title}</h3>
+                    <p class="edu-excerpt">{p.data.description}</p>
+                  </a>
+                </Reveal>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- 8. Closing -->
+  <CtaBand />
+</Base>
+
+<style>
+  /* ---------------------------------------------------------------- 1 hero */
+  .hero {
+    padding-block: clamp(2rem, 5vw, 4rem) clamp(3rem, 6vw, 5rem);
+  }
+
+  .hero-inner {
+    display: grid;
+    gap: clamp(2rem, 5vw, 3.5rem);
+    align-items: center;
+  }
+
+  .hero h1 {
+    /* Scale is planned around the copy length: six words needs a smaller
+       maximum than the global display step, or it wraps to three lines. */
+    font-size: clamp(2.5rem, 1.7rem + 3.1vw, 4.15rem);
+    max-width: 15ch;
+  }
+
+  .hero-lede {
+    margin-top: 1.5rem;
+    max-width: 44ch;
+  }
+
+  .hero-actions {
+    margin-top: 2.2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .hero-media {
+    aspect-ratio: 4 / 5;
+    max-height: 62vh;
+  }
+
+  @media (min-width: 900px) {
+    .hero-inner {
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: clamp(2.5rem, 4vw, 4.25rem);
+    }
+    .hero-media {
+      aspect-ratio: 3 / 4;
+      max-height: none;
+    }
+  }
+
+  /* --------------------------------------------------------------- 2 creed */
+  .creed {
+    background: var(--brand);
+    color: var(--on-brand);
+    padding-block: clamp(3.5rem, 8vw, 7rem);
+  }
+
+  .creed-copy h2 {
+    font-size: var(--step-4);
+    color: var(--on-brand);
+    max-width: 18ch;
+  }
+
+  .creed-copy p {
+    margin-top: 1.3rem;
+    color: var(--on-brand-soft);
+    max-width: 64ch;
+  }
+
+  .creed-line {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    color: var(--on-brand) !important;
+    margin-top: 1.8rem !important;
+  }
+
+  .creed-focus {
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+    padding-top: clamp(2rem, 4vw, 2.5rem);
+    border-top: 1px solid rgb(255 255 255 / 0.16);
+  }
+
+  .creed-focus ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .creed-focus li {
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: var(--r-pill);
+    color: var(--on-brand-soft);
+  }
+
+  /* ------------------------------------------------------------ 3 services */
+  .sec-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .sec-head h2 {
+    max-width: 20ch;
+  }
+
+  .bento {
+    display: grid;
+    gap: clamp(1rem, 2vw, 1.5rem);
+  }
+
+  .bento-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(1rem, 2vw, 1.5rem);
+  }
+
+  /* The signature card carries its copy over the image, which is what gives
+     the grid a focal point instead of five equal tiles. */
+  .feature {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: end;
+    min-height: 26rem;
+    height: 100%;
+    border-radius: var(--r-md);
+    overflow: hidden;
+    color: #f2f4ee;
+  }
+
+  .feature img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+    transition: transform 0.9s var(--ease);
+  }
+
+  .feature::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      to top,
+      rgb(6 17 13 / 0.92) 0%,
+      rgb(6 17 13 / 0.72) 34%,
+      rgb(6 17 13 / 0.12) 70%,
+      rgb(6 17 13 / 0) 100%
+    );
+  }
+
+  .feature:hover img {
+    transform: scale(1.04);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .feature:hover img {
+      transform: none;
+    }
+  }
+
+  .feature-link {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+  }
+
+  .feature-body {
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .feature-eyebrow {
+    font-family: var(--font-display);
+    font-size: 0.76rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #f0c4a6;
+    margin-bottom: 0.85rem;
+  }
+
+  .feature h3 {
+    font-size: var(--step-3);
+    color: #f2f4ee;
+  }
+
+  .feature-tagline {
+    margin-top: 0.75rem;
+    max-width: 42ch;
+    color: rgb(242 244 238 / 0.86);
+    font-size: 0.98rem;
+    line-height: 1.6;
+  }
+
+  .feature-more {
+    margin-top: 1.4rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #f2f4ee;
+  }
+
+  .feature:hover .feature-more :global(svg) {
+    transform: translateX(4px);
+  }
+
+  .feature-more :global(svg) {
+    transition: transform 0.35s var(--ease);
+  }
+
+  @media (min-width: 640px) {
+    .bento-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .bento {
+      grid-template-columns: 0.86fr 1.14fr;
+      align-items: stretch;
+    }
+  }
+
+  /* ------------------------------------------------------------- 4 the loop */
+  .loop-title {
+    max-width: 16ch;
+  }
+
+  .loop-sub {
+    margin-top: 1.1rem;
+    color: var(--ink-soft);
+    max-width: 52ch;
+  }
+
+  .loop-list {
+    list-style: none;
+    padding: 0;
+    margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .loop-step {
+    padding: 1.75rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .loop-name {
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: 1.1;
+    color: var(--ink);
+  }
+
+  .loop-meta {
+    margin-top: 0.4rem;
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .loop-body {
+    margin-top: 0.9rem;
+    color: var(--ink-soft);
+    max-width: 46ch;
+  }
+
+  .loop-foot {
+    margin-top: 2rem;
+  }
+
+  @media (min-width: 860px) {
+    .loop-list {
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(1.5rem, 3vw, 3rem);
+    }
+    .loop-step {
+      border-bottom: 0;
+      padding-top: 2rem;
+    }
+    /* Staggered baselines keep this from reading as three identical columns.
+       Uses margin rather than transform, because the reveal owns transform. */
+    .loop-step:nth-child(2) {
+      margin-top: 2.75rem;
+    }
+    .loop-step:nth-child(3) {
+      margin-top: 5.5rem;
+    }
+    .loop-foot {
+      margin-top: 7.5rem;
+    }
+  }
+
+  /* --------------------------------------------------------- 5 practitioner */
+  .practitioner-inner {
+    display: grid;
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+  }
+
+  .practitioner-media .media {
+    aspect-ratio: 4 / 5;
+  }
+
+  .practitioner-copy h2 {
+    max-width: 17ch;
+  }
+
+  .practitioner-copy p {
+    margin-top: 1.2rem;
+    color: var(--ink-soft);
+    max-width: 52ch;
+  }
+
+  .practitioner-actions {
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 900px) {
+    .practitioner-inner {
+      grid-template-columns: 0.78fr 1.22fr;
+    }
+  }
+
+  /* ---------------------------------------------------------- 6 membership */
+  .member-panel {
+    background: var(--brand);
+    color: var(--on-brand);
+    border-radius: var(--r-lg);
+    padding: clamp(2rem, 5vw, 4rem);
+    display: grid;
+    gap: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .member-copy h2 {
+    font-size: var(--step-3);
+    color: var(--on-brand);
+    max-width: 18ch;
+  }
+
+  .member-copy p {
+    margin-top: 1.1rem;
+    margin-bottom: 1.9rem;
+    color: var(--on-brand-soft);
+    max-width: 46ch;
+  }
+
+  .member-copy .btn {
+    --btn-bg: var(--on-brand);
+    --btn-fg: var(--brand-deep);
+  }
+
+  .member-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1.6rem;
+  }
+
+  .member-list h3 {
+    font-size: var(--step-0);
+    font-weight: 500;
+    color: var(--on-brand);
+  }
+
+  .member-list p {
+    margin-top: 0.4rem;
+    font-size: 0.94rem;
+    line-height: 1.6;
+    color: var(--on-brand-soft);
+  }
+
+  @media (min-width: 900px) {
+    .member-panel {
+      grid-template-columns: 0.95fr 1.05fr;
+    }
+    .member-list {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.6rem 2rem;
+    }
+  }
+
+  /* ----------------------------------------------------------- 7 education */
+  .edu-grid {
+    display: grid;
+    gap: clamp(2rem, 4vw, 3rem);
+  }
+
+  .edu-lead a,
+  .edu-rest a {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .edu-lead-media {
+    aspect-ratio: 16 / 10;
+    margin-bottom: 1.4rem;
+  }
+
+  .edu-lead-media img {
+    transition: transform 0.7s var(--ease);
+  }
+
+  .edu-lead a:hover .edu-lead-media img {
+    transform: scale(1.03);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .edu-lead a:hover .edu-lead-media img {
+      transform: none;
+    }
+  }
+
+  .edu-meta {
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+  }
+
+  .edu-dot {
+    opacity: 0.5;
+    padding-inline: 0.15rem;
+  }
+
+  .edu-lead h3 {
+    margin-top: 0.7rem;
+    font-size: var(--step-2);
+    max-width: 20ch;
+  }
+
+  .edu-rest h3 {
+    margin-top: 0.55rem;
+    font-size: var(--step-1);
+  }
+
+  .edu-excerpt {
+    margin-top: 0.7rem;
+    color: var(--ink-soft);
+    font-size: 0.96rem;
+    max-width: 48ch;
+  }
+
+  .edu-lead a:hover h3,
+  .edu-rest a:hover h3 {
+    color: var(--accent);
+  }
+
+  .edu-rest {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0;
+  }
+
+  .edu-rest > :global(li) {
+    padding-block: 1.6rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .edu-rest > :global(li:first-child) {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  @media (min-width: 900px) {
+    .edu-grid {
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: clamp(2rem, 4vw, 4rem);
+    }
+  }
+</style>

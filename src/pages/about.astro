@@ -1,0 +1,375 @@
+---
+import { Icon } from 'astro-icon/components';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Reveal from '../components/Reveal.astro';
+import { site } from '../data/site';
+
+const principles = [
+  {
+    title: 'Evidence first, and honest about its limits',
+    body: 'Every therapy here has research behind it. That research is not always as strong or as settled as the wellness industry implies, and we will tell you where the evidence is good, where it is promising, and where it is mostly enthusiasm.',
+  },
+  {
+    title: 'Regulation over relaxation',
+    body: 'Feeling calm for an hour is easy to sell and not very useful. We are working on your capacity to return to calm on your own, which is a skill that transfers to the rest of your week.',
+  },
+  {
+    title: 'Consistency beats intensity',
+    body: 'Almost nothing here works as a one-off. We would rather you did two sessions a week for six months than one extraordinary session you talk about for a year.',
+  },
+  {
+    title: 'You set the pace',
+    body: 'Nobody is talked into another round or another minute. If you want to get out, you get out, and that is not a failed session.',
+  },
+  {
+    title: 'One plan, not five providers',
+    body: 'Your recovery work and your clinical care are planned together by people who speak to each other. That coordination is the reason the studio exists in this form.',
+  },
+];
+
+const credentials = [
+  'Doctor of Chiropractic',
+  'Certified in dry needling',
+  'Spinal decompression certified',
+  'Founder, The Reset Studio',
+];
+---
+
+<Base
+  title="About"
+  description="The Reset Studio is a luxury wellness and recovery studio founded by Dr. Candy Ellis, built around nervous system regulation, recovery and longevity rather than relaxation alone."
+  schema={[
+    {
+      '@type': 'Person',
+      name: site.practitioner.name,
+      jobTitle: site.practitioner.role,
+      worksFor: { '@type': 'Organization', name: site.name },
+      affiliation: { '@type': 'Organization', name: site.clinicalEntity },
+    },
+  ]}
+>
+  <PageHero
+    kicker="About the studio"
+    title="Built for the part of health that everyone skips."
+    lede="Most people know what they should be doing. Very few have anywhere to do it properly, with equipment that works and someone who knows how to sequence it. That gap is the whole business."
+  />
+
+  <!-- Story -->
+  <section class="section">
+    <div class="shell story">
+      <Reveal class="story-copy">
+        <h2>The story</h2>
+        <div class="prose">
+          <p>
+            The Reset Studio started as a frustration rather than a business plan. Dr. Candy Ellis
+            spent years treating people whose recovery was scattered across four buildings: a
+            chiropractor here, a gym with a broken sauna there, a massage therapist who had never
+            spoken to either.
+          </p>
+          <p>
+            The clinical work was going well. What was not going well was everything around it. A
+            patient would leave an adjustment that had gone perfectly, go back to a life with no
+            recovery in it at all, and be back in six weeks with the same complaint. The treatment
+            was not the limiting factor. The conditions around it were.
+          </p>
+          <p>
+            So the studio was designed backwards from that problem. One space, one schedule, one
+            plan. Recovery equipment that is genuinely good rather than a token amenity, clinical
+            care in the same building, and a team who talk to each other about the same person.
+          </p>
+          <p>
+            The result does not look like a clinic and it does not behave like a spa. It is closer
+            to a training facility for the systems nobody trains.
+          </p>
+        </div>
+      </Reveal>
+
+      <Reveal class="story-media" delay={90}>
+        <div class="media">
+          <img
+            src="/media/field-hollow.webp"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            width="1000"
+            height="1300"
+          />
+        </div>
+      </Reveal>
+    </div>
+  </section>
+
+  <!-- Why we exist -->
+  <section class="why">
+    <div class="shell why-inner">
+      <Reveal>
+        <h2>Why we exist</h2>
+        <p class="why-lead">
+          Because the people who most need to recover are the least likely to make time for it, and
+          because telling them to relax has never once worked.
+        </p>
+        <p class="why-body">
+          The clients who walk in here are usually competent, busy and running a deficit they have
+          decided to treat as normal. They are not going to fix it with a candle and an intention.
+          They will fix it with a scheduled appointment, equipment that does something measurable,
+          and someone expecting them on Thursday.
+        </p>
+        <p class="why-sig">{site.tagline}</p>
+      </Reveal>
+    </div>
+  </section>
+
+  <!-- Philosophy -->
+  <section class="section band">
+    <div class="shell">
+      <Reveal>
+        <h2 class="phil-title">What we actually believe.</h2>
+      </Reveal>
+      <ol class="phil-list">
+        {
+          principles.map((p, i) => (
+            <Reveal as="li" class="phil" delay={Math.min(i * 60, 180)}>
+              <h3>{p.title}</h3>
+              <p>{p.body}</p>
+            </Reveal>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Dr. Candy Ellis -->
+  <section class="section" id="dr-candy-ellis">
+    <div class="shell prac">
+      <Reveal class="prac-media">
+        <div class="media media-arch">
+          <img
+            src="/media/portrait-placeholder.webp"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            width="1000"
+            height="1300"
+          />
+        </div>
+        <ul class="creds">
+          {credentials.map((c) => <li>{c}</li>)}
+        </ul>
+      </Reveal>
+
+      <Reveal class="prac-copy" delay={90}>
+        <h2>{site.practitioner.name}</h2>
+        <p class="prac-role">{site.practitioner.role}</p>
+        <div class="prose">
+          <p>
+            Dr. Ellis is a chiropractic physician who came to recovery work through the back door.
+            Years of treating pain taught her that the adjustment was rarely the hard part. Getting
+            someone into a state where their body could actually hold the change was.
+          </p>
+          <p>
+            Her clinical approach is assessment-led and conservative. Treatment follows a
+            diagnosis, plans have a defined shape and an endpoint, and if chiropractic care is not
+            the right answer for your problem you will be told and referred rather than kept on the
+            schedule.
+          </p>
+          <p>
+            Chiropractic services are provided by <strong>{site.clinicalEntity}</strong>, an
+            independent professional practice operating within The Reset Studio. It is a legal and
+            clinical distinction that matters on paper. For you it is one visit, one schedule and
+            one plan.
+          </p>
+        </div>
+        <div class="prac-actions">
+          <a href="/services/chiropractic-consultation/" class="btn btn-ghost">
+            Chiropractic consultation
+          </a>
+          <a href="/services/#chiropractic-care" class="link">
+            All chiropractic services
+            <Icon name="ph:arrow-right" size={16} />
+          </a>
+        </div>
+      </Reveal>
+    </div>
+  </section>
+
+  <CtaBand
+    heading="Come and see whether it is for you."
+    body="First visits include a walkthrough of the studio and a conversation about what you are actually trying to change. If we are the wrong fit, we will say so."
+    secondary={{ label: 'What to expect', href: '/first-visit/' }}
+  />
+</Base>
+
+<style>
+  /* --- story --- */
+  .story {
+    display: grid;
+    gap: clamp(2rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+
+  .story-copy h2 {
+    font-size: var(--step-3);
+    margin-bottom: 1.5rem;
+  }
+
+  .story-media .media {
+    aspect-ratio: 4 / 5;
+  }
+
+  @media (min-width: 900px) {
+    .story {
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: clamp(2.5rem, 5vw, 5rem);
+    }
+    .story-media {
+      position: sticky;
+      top: 6.5rem;
+    }
+  }
+
+  /* --- philosophy --- */
+  .phil-title {
+    max-width: 16ch;
+  }
+
+  .phil-list {
+    list-style: none;
+    padding: 0;
+    margin: clamp(2.5rem, 5vw, 3.5rem) 0 0;
+    counter-reset: p;
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .phil {
+    counter-increment: p;
+    padding: 1.6rem 0;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .phil h3 {
+    font-size: var(--step-1);
+    display: flex;
+    gap: 0.9rem;
+    align-items: baseline;
+  }
+
+  .phil h3::before {
+    content: counter(p, decimal-leading-zero);
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    flex: none;
+  }
+
+  .phil p {
+    color: var(--ink-soft);
+    max-width: 62ch;
+  }
+
+  @media (min-width: 900px) {
+    .phil {
+      grid-template-columns: 0.42fr 1fr;
+      gap: clamp(1.5rem, 3vw, 3rem);
+      align-items: start;
+    }
+  }
+
+  /* --- practitioner --- */
+  .prac {
+    display: grid;
+    gap: clamp(2rem, 4vw, 4rem);
+    align-items: start;
+  }
+
+  .prac-media .media {
+    aspect-ratio: 4 / 5;
+  }
+
+  .creds {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .creds li {
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-display);
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+
+  .prac-copy h2 {
+    font-size: var(--step-3);
+  }
+
+  .prac-role {
+    margin-top: 0.5rem;
+    margin-bottom: 1.6rem;
+    font-family: var(--font-display);
+    font-size: var(--step-0);
+    color: var(--accent);
+  }
+
+  .prac-actions {
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 900px) {
+    .prac {
+      grid-template-columns: 0.72fr 1.28fr;
+    }
+  }
+
+  /* --- why --- */
+  .why {
+    background: var(--brand);
+    color: var(--on-brand);
+    padding-block: clamp(3.5rem, 8vw, 7rem);
+  }
+
+  .why h2 {
+    font-size: var(--step-2);
+    color: var(--on-brand-soft);
+    font-weight: 400;
+  }
+
+  .why-lead {
+    margin-top: 1.5rem;
+    font-family: var(--font-display);
+    font-size: var(--step-3);
+    line-height: 1.22;
+    letter-spacing: -0.018em;
+    color: var(--on-brand);
+    max-width: 26ch;
+  }
+
+  .why-body {
+    margin-top: 1.8rem;
+    color: var(--on-brand-soft);
+    max-width: 62ch;
+  }
+
+  .why-sig {
+    margin-top: 2.5rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid rgb(255 255 255 / 0.16);
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    color: var(--on-brand);
+  }
+</style>

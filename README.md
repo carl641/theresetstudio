@@ -1,1 +1,186 @@
-# theresetstudio
+# The Reset Studio
+
+Marketing site for The Reset Studio, a luxury wellness and recovery studio. Built with
+[Astro](https://astro.build) as a fully static site: no server, no database, deploys anywhere that
+serves files.
+
+Chiropractic services are provided by **Dr. Candy, LLC**, an independent professional practice.
+The Reset Studio is the consumer-facing brand throughout, and the attribution appears wherever
+chiropractic care is described.
+
+---
+
+## Running it
+
+```bash
+npm install
+npm run dev      # http://localhost:4321
+npm run build    # static output into dist/
+npm run preview  # serve the built site locally
+```
+
+Deploy `dist/` to Netlify, Vercel, Cloudflare Pages, or any static host. There is no build-time
+API dependency.
+
+---
+
+## Before launch
+
+Everything below is a placeholder. The site is wired so each item is a one-line change.
+
+| What | Where | Notes |
+|---|---|---|
+| Studio address | `src/data/site.ts` → `address` | Leave the fields empty and the contact page and footer render a considered "announced soon" state. Fill them in and the address, a directions link and the map embed all appear. |
+| Phone number | `src/data/site.ts` → `phone`, `phoneHref` | Currently a 555 number, which is reserved for fiction. Must not go live. |
+| Email | `src/data/site.ts` → `email` | |
+| Booking link | `src/data/site.ts` → `bookingUrl` | Every "Book a Visit" button on the site reads this one value. Point it at Jane, Mindbody, Acuity, Square, or whatever you use. |
+| Opening hours | `src/data/site.ts` → `hours` | A day with `open: null` renders as "By appointment". |
+| Social handles | `src/data/site.ts` → `social` | Delete a row to remove the icon. |
+| Enquiry form handler | `src/pages/contact.astro` → `FORM_ENDPOINT` | While empty, the form validates normally and then tells the visitor to call or email rather than silently dropping the message. Set it to a Netlify Forms / Formspree / Basin endpoint to switch it on. |
+| Membership pricing | `src/data/memberships.ts` | Set a tier's `price` to `null` to render "Pricing on request" instead of a number. |
+| Session durations | `src/data/services.ts` → `duration` | Typical lengths per modality. Confirm against your booking grid. |
+| Production domain | `astro.config.mjs` → `site` | Drives canonical URLs, Open Graph tags and `sitemap-index.xml`. Also update `public/robots.txt`. |
+| Dr. Ellis credentials | `src/pages/about.astro` → `credentials` | Placeholder list. Replace with her actual qualifications. |
+| FAQ answers | `src/data/faqs.ts` | Review all of them with Dr. Ellis, especially the medical screening and contraindication wording. |
+
+### Photography
+
+The site currently ships with generated abstract light fields in `public/media/`, produced by
+`scripts/generate-media.py`. They are deliberately abstract art direction rather than stock
+photography pretending to be the studio, and each one is tuned to the temperature of the service
+it sits beside.
+
+Replace them with real photography by dropping files into `public/media/` under the same
+filenames, or by pointing the `media` field of a service at a new file. The shots worth
+commissioning:
+
+- **Hero** (`field-thermal.webp`, portrait, roughly 1400 × 1900) - the strongest single image on the site.
+- **Dr. Candy Ellis portrait** (`portrait-placeholder.webp`, portrait, roughly 1000 × 1300) - renders in an arch frame on the home and about pages.
+- **One shot per service** (landscape, roughly 1400 × 1000) - sauna interior, plunge, contrast room, red light, Flowpresso in use, NormaTec boots, the sound therapy table, the treatment room.
+- **The space itself** (`field-hollow.webp`, portrait) - used beside the studio story on the about page.
+- **Social card** (`og-default.webp`, 1200 × 630).
+
+To regenerate the placeholders after editing the palettes:
+
+```bash
+pip install pillow numpy
+python3 scripts/generate-media.py
+```
+
+---
+
+## Adding content
+
+**A new service.** Add an entry to the `services` array in `src/data/services.ts`. That single
+entry generates a detail page at `/services/<slug>/`, a card on the services index, an item in the
+navigation mega menu, a row in the footer, and an entry in the contact form's service picker. Set
+`featured: true` to surface it on the home page (keep the featured set to five, since the home
+grid is built for exactly that many cells).
+
+**A new service category.** Add a key to `ServiceCategory` and an entry to `categories`. Set
+`providedBy` on it if the category is delivered by a separate legal entity, and the attribution
+propagates to the cards, the mega menu and the detail pages automatically.
+
+**A new article.** Drop a Markdown file into `src/content/education/`. Frontmatter is validated
+against the schema in `src/content.config.ts`, so a typo in `topic` fails the build rather than
+shipping quietly. Set `draft: true` to keep it out of the build.
+
+```markdown
+---
+title: 'Headline'
+description: 'One or two sentences. Used as the excerpt and the meta description.'
+date: 2026-08-01
+topic: 'Sleep Optimization'
+readingTime: '5 min read'
+image: '/media/field-cold.webp'
+---
+```
+
+**A new page.** Add a `.astro` file under `src/pages/`, use the `Base` layout, and add it to `nav`
+in `src/data/site.ts` if it belongs in the header.
+
+---
+
+## How it is built
+
+```
+src/
+  data/            site config, service catalogue, memberships, FAQs
+  content/
+    education/     articles as Markdown, validated by src/content.config.ts
+  components/      Header, Footer, ServiceCard, CtaBand, PageHero, Accordion, Reveal, Logo
+  layouts/Base     head, SEO, JSON-LD, theme handling, header and footer
+  pages/           routes, including [slug] templates for services and articles
+  styles/global    design tokens and base styles
+scripts/
+  generate-media   regenerates the placeholder imagery
+  shots            renders pages to PNG for visual review
+  a11y             axe-core accessibility audit
+  smoke            functional test of the interactive pieces
+```
+
+### Design system
+
+Tokens live at the top of `src/styles/global.css`.
+
+- **Palette.** Deep spruce, sage paper, and a single ember accent. The hot/cold split is the
+  brand's own mechanic, so ember carries heat, action and emphasis and nothing else. Every
+  foreground and background pairing was checked against WCAG AA; ember on a dark spruce surface
+  only clears AA-large, so it is reserved for headings and marks there rather than body copy.
+- **Brand surfaces** (`--brand`, `--brand-deep`) hold their value in both light and dark mode.
+  They are surfaces, never text colours, and must not invert.
+- **Type.** Outfit for display, Karla for body, both self-hosted through Fontsource so no request
+  ever leaves your domain for a font.
+- **Shape.** Buttons and chips are pill, cards and media are 16px, inputs are 10px. No exceptions.
+- **Motion.** Entrance reveals and hover response only. Driven by `IntersectionObserver`, never a
+  scroll listener, and fully disabled under `prefers-reduced-motion: reduce`.
+
+### Dark mode
+
+Follows the visitor's system preference, with a manual toggle in the header that writes to
+`localStorage` under `trs-theme`. The choice is applied before first paint so the theme never
+flashes. Clearing the key returns the site to following the system.
+
+### Accessibility
+
+Skip link, visible focus rings, labels above every form field with inline error text, keyboard
+accessible navigation including the services mega menu, `aria-pressed` on the article topic
+filter, and reduced-motion support throughout.
+
+### SEO
+
+Per-page titles, descriptions, canonical URLs and Open Graph tags. `HealthAndBeautyBusiness`
+structured data sitewide, `Service` on each service page, `Article` on each post, and `FAQPage` on
+the first visit page. `sitemap-index.xml` is generated at build time.
+
+---
+
+## Checks
+
+All three need the built site running (`npm run build && npm run preview`) in another shell.
+
+```bash
+npm run test:a11y    # axe-core, WCAG 2.1 A + AA, every main page in both themes
+npm run test:smoke   # article filter, theme toggle, form validation, both menus
+npm run shots        # renders pages to PNG in ./shots for visual review
+```
+
+`test:a11y` currently reports clean across nine pages in light and dark. Run it after any colour
+or component change, since the token pairings are tuned close to the AA threshold in places.
+
+One caveat on `shots`: full-page captures of very long pages can drop images during stitching.
+That is a Playwright artifact, not a site bug. Check a suspect section in a normal browser window
+before chasing it.
+
+---
+
+## A note on the copy
+
+The service descriptions and articles are written to be evidence-informed and appropriately
+hedged. Claims use "may support" and "research suggests" rather than promising outcomes, and every
+article carries a disclaimer pointing readers to their own healthcare provider.
+
+**Have Dr. Ellis review all clinical and health copy before launch**, particularly the
+contraindication wording in `src/data/faqs.ts` and the chiropractic service descriptions in
+`src/data/services.ts`. Scope-of-practice language varies by state and the copy should match what
+her licence actually permits her to claim.

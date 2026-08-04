@@ -1,0 +1,123 @@
+---
+import Reveal from './Reveal.astro';
+
+interface Props {
+  /** Small contextual line above the title. Used sparingly, never on every page. */
+  kicker?: string;
+  title: string;
+  lede?: string;
+  media?: string;
+  /** Optional right-hand facts rail instead of an image. */
+  facts?: { label: string; value: string }[];
+}
+const { kicker, title, lede, media, facts } = Astro.props;
+const hasSide = Boolean(media || facts?.length);
+---
+
+<section class:list={['page-hero', { 'has-side': hasSide }]}>
+  <div class="shell page-hero-inner">
+    <Reveal class="page-hero-copy">
+      {kicker && <p class="page-hero-kicker">{kicker}</p>}
+      <h1>{title}</h1>
+      {lede && <p class="lede page-hero-lede">{lede}</p>}
+      <slot />
+    </Reveal>
+
+    {
+      hasSide && (
+        <Reveal class="page-hero-side" delay={90}>
+          {media && (
+            <div class="media page-hero-media">
+              <img src={media} alt="" loading="eager" decoding="async" width="1400" height="1000" />
+            </div>
+          )}
+          {facts && facts.length > 0 && (
+            <dl class="facts">
+              {facts.map((f) => (
+                <div class="fact">
+                  <dt>{f.label}</dt>
+                  <dd>{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </Reveal>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .page-hero {
+    padding-block: clamp(3rem, 6vw, 5.5rem) clamp(2.5rem, 5vw, 4.5rem);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .page-hero-inner {
+    display: grid;
+    gap: clamp(2rem, 5vw, 4rem);
+  }
+
+  .page-hero-kicker {
+    font-family: var(--font-display);
+    font-size: var(--step--1);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1.1rem;
+  }
+
+  .page-hero h1 {
+    font-size: var(--step-4);
+    max-width: 17ch;
+  }
+
+  .page-hero-lede {
+    margin-top: 1.4rem;
+    max-width: 54ch;
+  }
+
+  .page-hero-media {
+    aspect-ratio: 4 / 3;
+    height: 100%;
+  }
+
+  .facts {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .fact {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1.5rem;
+    padding: 0.95rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .fact dt {
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .fact dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--step-0);
+    color: var(--ink);
+    text-align: right;
+  }
+
+  @media (min-width: 900px) {
+    .page-hero.has-side .page-hero-inner {
+      grid-template-columns: 1.25fr 0.85fr;
+      align-items: end;
+    }
+  }
+</style>

@@ -1,0 +1,275 @@
+---
+import { Icon } from 'astro-icon/components';
+import Base from '../../layouts/Base.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Reveal from '../../components/Reveal.astro';
+import { getCollection, render } from 'astro:content';
+import { site } from '../../data/site';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('education', ({ data }) => !data.draft);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, posts } }));
+}
+
+const { post, posts } = Astro.props;
+const { Content } = await render(post);
+
+const more = posts
+  .filter((p) => p.id !== post.id)
+  .sort((a, b) => {
+    // Same topic first, then most recent.
+    const sameA = a.data.topic === post.data.topic ? 0 : 1;
+    const sameB = b.data.topic === post.data.topic ? 0 : 1;
+    return sameA - sameB || b.data.date.valueOf() - a.data.date.valueOf();
+  })
+  .slice(0, 2);
+
+const fmt = (d: Date) =>
+  d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+---
+
+<Base
+  title={post.data.title}
+  description={post.data.description}
+  image={post.data.image}
+  schema={[
+    {
+      '@type': 'Article',
+      headline: post.data.title,
+      description: post.data.description,
+      datePublished: post.data.date.toISOString(),
+      articleSection: post.data.topic,
+      author: { '@type': 'Organization', name: site.name },
+      publisher: { '@type': 'Organization', name: site.name },
+    },
+  ]}
+>
+  <article class="post">
+    <header class="post-head">
+      <div class="shell shell-narrow">
+        <Reveal>
+          <nav class="crumbs" aria-label="Breadcrumb">
+            <a href="/education/">Education</a>
+            <Icon name="ph:caret-right" size={13} />
+            <span>{post.data.topic}</span>
+          </nav>
+          <h1>{post.data.title}</h1>
+          <p class="post-standfirst">{post.data.description}</p>
+          <p class="post-meta">
+            {fmt(post.data.date)} <span class="dot">·</span>
+            {post.data.readingTime}
+          </p>
+        </Reveal>
+      </div>
+    </header>
+
+    {
+      post.data.image && (
+        <div class="shell">
+          <Reveal class="media post-media" delay={70}>
+            <img
+              src={post.data.image}
+              alt=""
+              width="1600"
+              height="1000"
+              fetchpriority="high"
+              decoding="async"
+            />
+          </Reveal>
+        </div>
+      )
+    }
+
+    <div class="shell shell-narrow post-body">
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+
+    {
+      more.length > 0 && (
+        <section class="section band">
+          <div class="shell">
+            <Reveal class="more-head">
+              <h2>Keep reading</h2>
+              <a href="/education/" class="link">
+                All articles
+                <Icon name="ph:arrow-right" size={16} />
+              </a>
+            </Reveal>
+            <ul class="more-list">
+              {more.map((p, i) => (
+                <Reveal as="li" delay={i * 70}>
+                  <a href={`/education/${p.id}/`} class="more-card">
+                    <p class="post-meta">{p.data.topic}</p>
+                    <h3>{p.data.title}</h3>
+                    <p class="more-excerpt">{p.data.description}</p>
+                  </a>
+                </Reveal>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )
+    }
+  </article>
+
+  <CtaBand
+    heading="Put it into practice."
+    body="Everything described here is bookable this week. Tell us what you read and we will put you in the right service."
+    secondary={{ label: 'View services', href: '/services/' }}
+  />
+</Base>
+
+<style>
+  .post-head {
+    padding-block: clamp(2rem, 4vw, 3.5rem) clamp(1.75rem, 3vw, 2.5rem);
+  }
+
+  .crumbs {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-display);
+    font-size: 0.84rem;
+    color: var(--ink-soft);
+    margin-bottom: 1.4rem;
+  }
+
+  .crumbs a {
+    text-decoration: none;
+  }
+
+  .crumbs a:hover {
+    color: var(--accent);
+  }
+
+  .post-head h1 {
+    font-size: var(--step-4);
+    max-width: 20ch;
+  }
+
+  .post-standfirst {
+    margin-top: 1.3rem;
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: var(--ink-soft);
+    max-width: 52ch;
+  }
+
+  .post-meta {
+    margin-top: 1.5rem;
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .dot {
+    opacity: 0.5;
+    padding-inline: 0.1rem;
+  }
+
+  .post-media {
+    aspect-ratio: 16 / 9;
+  }
+
+  .post-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .post-body {
+    padding-block: clamp(2.5rem, 5vw, 4rem) clamp(3rem, 6vw, 5rem);
+  }
+
+  .post-body .prose {
+    font-size: var(--step-1);
+    line-height: 1.62;
+  }
+
+  .post-body .prose :global(em) {
+    display: block;
+    margin-top: 2.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.86rem;
+    font-style: normal;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+
+  /* --- more --- */
+  .more-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
+  }
+
+  .more-head h2 {
+    font-size: var(--step-2);
+  }
+
+  .more-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: clamp(1.25rem, 3vw, 2rem);
+  }
+
+  .more-card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: clamp(1.4rem, 2.5vw, 2rem);
+    height: 100%;
+    transition:
+      border-color 0.3s var(--ease),
+      transform 0.3s var(--ease);
+  }
+
+  .more-card:hover {
+    border-color: var(--line-strong);
+    transform: translateY(-3px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .more-card:hover {
+      transform: none;
+    }
+  }
+
+  .more-card .post-meta {
+    margin-top: 0;
+  }
+
+  .more-card h3 {
+    margin-top: 0.7rem;
+    font-size: var(--step-1);
+  }
+
+  .more-card:hover h3 {
+    color: var(--accent);
+  }
+
+  .more-excerpt {
+    margin-top: 0.6rem;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+  }
+
+  @media (min-width: 760px) {
+    .more-list {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

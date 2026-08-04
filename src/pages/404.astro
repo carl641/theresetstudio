@@ -1,0 +1,128 @@
+---
+import { Icon } from 'astro-icon/components';
+import Base from '../layouts/Base.astro';
+import { site, cta } from '../data/site';
+
+const routes = [
+  { label: 'All services', href: '/services/', note: 'Fourteen therapies, wellness and clinical.' },
+  { label: 'First visit', href: '/first-visit/', note: 'What actually happens when you arrive.' },
+  { label: 'Memberships', href: '/memberships/', note: 'Tiers, packages and gift cards.' },
+  { label: 'Contact', href: '/contact/', note: 'Hours, location and booking.' },
+];
+---
+
+<Base
+  title="Page not found"
+  description="That page does not exist. Here is the way back."
+  noindex
+>
+  <section class="nf">
+    <div class="shell nf-inner">
+      <div class="nf-copy">
+        <h1>That page is not here.</h1>
+        <p class="lede">
+          The link is wrong or the page has moved. Nothing is broken on your end.
+        </p>
+        <div class="nf-actions">
+          <a href="/" class="btn">Back to the studio</a>
+          <a href={site.bookingUrl} class="btn btn-ghost">{cta.book}</a>
+        </div>
+      </div>
+
+      <ul class="nf-routes">
+        {
+          routes.map((r) => (
+            <li>
+              <a href={r.href}>
+                <span class="nf-route-label">
+                  {r.label}
+                  <Icon name="ph:arrow-right" size={15} />
+                </span>
+                <span class="nf-route-note">{r.note}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    padding-block: clamp(3.5rem, 9vw, 8rem);
+  }
+
+  .nf-inner {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 4rem);
+    align-items: start;
+  }
+
+  .nf h1 {
+    font-size: var(--step-4);
+    max-width: 12ch;
+  }
+
+  .nf .lede {
+    margin-top: 1.3rem;
+  }
+
+  .nf-actions {
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .nf-routes {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .nf-routes li {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .nf-routes a {
+    display: grid;
+    gap: 0.25rem;
+    padding: 1.1rem 0;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .nf-route-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+  }
+
+  .nf-routes a:hover .nf-route-label {
+    color: var(--accent);
+  }
+
+  .nf-routes :global(svg) {
+    transition: transform 0.3s var(--ease);
+  }
+
+  .nf-routes a:hover :global(svg) {
+    transform: translateX(4px);
+  }
+
+  .nf-route-note {
+    font-size: 0.93rem;
+    color: var(--ink-soft);
+  }
+
+  @media (min-width: 860px) {
+    .nf-inner {
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: clamp(3rem, 6vw, 6rem);
+    }
+  }
+</style>

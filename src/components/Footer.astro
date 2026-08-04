@@ -1,0 +1,254 @@
+---
+import { Icon } from 'astro-icon/components';
+import Logo from './Logo.astro';
+import { site, nav, cta, legalDisclaimer } from '../data/site';
+import { byCategory, displayName } from '../data/services';
+
+const year = new Date().getFullYear();
+const recovery = byCategory('recovery');
+const chiropractic = byCategory('chiropractic');
+const hasAddress = Boolean(site.address.line1 && site.address.city);
+
+const iconFor: Record<string, string> = {
+  instagram: 'ph:instagram-logo',
+  facebook: 'ph:facebook-logo',
+};
+---
+
+<footer class="footer">
+  <div class="shell">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <Logo />
+        <p class="foot-tagline">{site.tagline}</p>
+        <ul class="foot-social">
+          {
+            site.social.map((s) => (
+              <li>
+                <a href={s.href} rel="me noopener" target="_blank" aria-label={s.label}>
+                  <Icon name={iconFor[s.icon] ?? 'ph:link-simple'} size={20} />
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="foot-col">
+        <p class="foot-head">Wellness and Recovery</p>
+        <ul>
+          {
+            recovery.map((s) => (
+              <li>
+                <a href={`/services/${s.slug}/`}>{displayName(s)}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="foot-col">
+        <p class="foot-head">Chiropractic Care</p>
+        <ul>
+          {
+            chiropractic.map((s) => (
+              <li>
+                <a href={`/services/${s.slug}/`}>{displayName(s)}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="foot-col">
+        <p class="foot-head">Studio</p>
+        <ul>
+          {
+            nav.map((item) => (
+              <li>
+                <a href={item.href}>{item.label}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="foot-col foot-visit">
+        <p class="foot-head">Visit</p>
+        <address class="foot-address">
+          {
+            hasAddress ? (
+              <>
+                <span>{site.address.line1}</span>
+                {site.address.line2 && <span>{site.address.line2}</span>}
+                <span>
+                  {site.address.city}, {site.address.region} {site.address.postal}
+                </span>
+              </>
+            ) : (
+              <span class="foot-soon">Studio address announced soon.</span>
+            )
+          }
+          <a href={site.phoneHref}>{site.phone}</a>
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+        </address>
+        <a href={site.bookingUrl} class="btn btn-sm foot-cta">{cta.book}</a>
+      </div>
+    </div>
+
+    <div class="foot-base">
+      <p class="foot-legal">{legalDisclaimer}</p>
+      <p class="foot-copy">
+        &copy; {year} {site.name}. All rights reserved.
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--brand-deep);
+    color: var(--on-brand);
+    padding-block: clamp(3.5rem, 7vw, 6rem) 2.5rem;
+  }
+
+  .foot-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  .foot-brand {
+    max-width: 30ch;
+  }
+
+  .foot-tagline {
+    margin-top: 1.1rem;
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    line-height: 1.3;
+    color: var(--on-brand);
+  }
+
+  .foot-social {
+    display: flex;
+    gap: 0.4rem;
+    list-style: none;
+    padding: 0;
+    margin-top: 1.5rem;
+  }
+
+  .foot-social a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--r-pill);
+    border: 1px solid rgb(255 255 255 / 0.16);
+    color: var(--on-brand-soft);
+    transition:
+      color 0.25s var(--ease),
+      border-color 0.25s var(--ease);
+  }
+
+  .foot-social a:hover {
+    color: var(--on-brand);
+    border-color: rgb(255 255 255 / 0.45);
+  }
+
+  .foot-head {
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--on-brand);
+    margin-bottom: 1rem;
+  }
+
+  .foot-col ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .foot-col li + li {
+    margin-top: 0.4rem;
+  }
+
+  .foot-col ul a,
+  .foot-address a {
+    font-size: 0.94rem;
+    color: var(--on-brand-soft);
+    text-decoration: none;
+    transition: color 0.2s var(--ease);
+  }
+
+  .foot-col ul a:hover,
+  .foot-address a:hover {
+    color: var(--on-brand);
+  }
+
+  .foot-address {
+    font-style: normal;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.94rem;
+    color: var(--on-brand-soft);
+    line-height: 1.5;
+  }
+
+  .foot-soon {
+    color: var(--on-brand);
+  }
+
+  .foot-cta {
+    margin-top: 1.4rem;
+  }
+
+  .foot-base {
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    padding-top: 1.75rem;
+    border-top: 1px solid rgb(255 255 255 / 0.14);
+    display: grid;
+    gap: 1rem;
+  }
+
+  .foot-legal,
+  .foot-copy {
+    font-size: 0.83rem;
+    line-height: 1.6;
+    color: var(--on-brand-soft);
+  }
+
+  .foot-legal {
+    max-width: 78ch;
+  }
+
+  @media (min-width: 640px) {
+    .foot-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .foot-brand {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .foot-grid {
+      grid-template-columns: 1.4fr 1fr 1fr 0.7fr 1.05fr;
+      gap: clamp(1.5rem, 3vw, 3rem);
+    }
+    .foot-brand {
+      grid-column: auto;
+    }
+    .foot-base {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+    }
+    .foot-copy {
+      text-align: right;
+    }
+  }
+</style>

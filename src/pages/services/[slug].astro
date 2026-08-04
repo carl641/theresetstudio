@@ -1,0 +1,453 @@
+---
+import { Icon } from 'astro-icon/components';
+import Base from '../../layouts/Base.astro';
+import Reveal from '../../components/Reveal.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { services, bySlug, categories, displayName } from '../../data/services';
+import { site, cta } from '../../data/site';
+
+export function getStaticPaths() {
+  return services.map((service) => ({ params: { slug: service.slug }, props: { service } }));
+}
+
+const { service } = Astro.props;
+const category = categories[service.category];
+const related = service.pairsWith.map((slug) => bySlug(slug)).filter(Boolean);
+---
+
+<Base
+  title={service.name}
+  description={service.summary}
+  image={service.media}
+  schema={[
+    {
+      '@type': 'Service',
+      name: service.name,
+      description: service.summary,
+      serviceType: category.label,
+      provider: {
+        '@type': service.category === 'chiropractic' ? 'MedicalBusiness' : 'HealthAndBeautyBusiness',
+        name: service.category === 'chiropractic' ? site.clinicalEntity : site.name,
+      },
+      areaServed: site.name,
+    },
+  ]}
+>
+  <article>
+    <!-- Hero -->
+    <header class="svc-hero">
+      <div class="shell svc-hero-inner">
+        <Reveal class="svc-hero-copy">
+          <nav class="crumbs" aria-label="Breadcrumb">
+            <a href="/services/">Services</a>
+            <Icon name="ph:caret-right" size={13} />
+            <a href={`/services/#${service.category === 'recovery' ? 'wellness-and-recovery' : 'chiropractic-care'}`}>
+              {category.shortLabel}
+            </a>
+          </nav>
+
+          <h1>{service.name}</h1>
+          <p class="lede svc-lede">{service.summary}</p>
+
+          <dl class="svc-facts">
+            <div>
+              <dt>Session</dt>
+              <dd>{service.duration}</dd>
+            </div>
+            {
+              service.brandNote && (
+                <div>
+                  <dt>Equipment</dt>
+                  <dd>{service.brandNote}</dd>
+                </div>
+              )
+            }
+            {
+              category.providedBy && (
+                <div>
+                  <dt>Provided by</dt>
+                  <dd>{category.providedBy}</dd>
+                </div>
+              )
+            }
+          </dl>
+
+          <div class="svc-actions">
+            <a href={site.bookingUrl} class="btn">{cta.book}</a>
+          </div>
+        </Reveal>
+
+        <Reveal class="svc-hero-media" delay={90}>
+          <div class="media">
+            <img
+              src={service.media}
+              alt=""
+              width="1400"
+              height="1000"
+              fetchpriority="high"
+              decoding="async"
+            />
+          </div>
+        </Reveal>
+      </div>
+    </header>
+
+    <!-- Body: narrative on the left, outcomes rail on the right -->
+    <section class="section svc-body">
+      <div class="shell svc-body-inner">
+        <Reveal class="svc-prose">
+          {service.intro.map((p) => <p>{p}</p>)}
+        </Reveal>
+
+        <Reveal class="svc-rail" delay={80}>
+          <h2>What it supports</h2>
+          <ul class="svc-benefits">
+            {
+              service.benefits.map((b) => (
+                <li>
+                  <Icon name="ph:check" size={16} />
+                  <span>{b}</span>
+                </li>
+              ))
+            }
+          </ul>
+
+          <h2 class="svc-rail-second">Commonly booked for</h2>
+          <ul class="svc-tags">
+            {service.bestFor.map((b) => <li>{b}</li>)}
+          </ul>
+        </Reveal>
+      </div>
+    </section>
+
+    <!-- The session itself -->
+    <section class="section band">
+      <div class="shell">
+        <Reveal>
+          <h2 class="exp-title">What the session is like.</h2>
+        </Reveal>
+        <ol class="exp-list">
+          {
+            service.experience.map((step, i) => (
+              <Reveal as="li" class="exp-step" delay={i * 80}>
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
+              </Reveal>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    <!-- Pairs with -->
+    {
+      related.length > 0 && (
+        <section class="section">
+          <div class="shell">
+            <Reveal class="rel-head">
+              <h2>Booked in the same visit as</h2>
+              <a href="/services/" class="link">
+                All services
+                <Icon name="ph:arrow-right" size={16} />
+              </a>
+            </Reveal>
+            <ul class="rel-list">
+              {related.map((r, i) => (
+                <Reveal as="li" delay={i * 70}>
+                  <a href={`/services/${r!.slug}/`} class="rel">
+                    <div class="media rel-media">
+                      <img src={r!.media} alt="" loading="lazy" decoding="async" width="1400" height="1000" />
+                    </div>
+                    <h3>{displayName(r!)}</h3>
+                    <p>{r!.tagline}</p>
+                  </a>
+                </Reveal>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )
+    }
+
+    <CtaBand
+      heading={`Book ${displayName(service).replace('®', '')}`}
+      body="Tell us it is your first time and we will leave extra room in the appointment for a walkthrough of the space and a proper conversation."
+      secondary={{ label: 'What to expect', href: '/first-visit/' }}
+    />
+  </article>
+</Base>
+
+<style>
+  /* --- hero --- */
+  .svc-hero {
+    padding-block: clamp(2rem, 4vw, 3.5rem) clamp(2.5rem, 5vw, 4rem);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .svc-hero-inner {
+    display: grid;
+    gap: clamp(2rem, 4vw, 3.5rem);
+    align-items: center;
+  }
+
+  .crumbs {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-display);
+    font-size: 0.84rem;
+    color: var(--ink-soft);
+    margin-bottom: 1.4rem;
+  }
+
+  .crumbs a {
+    text-decoration: none;
+    transition: color 0.2s var(--ease);
+  }
+
+  .crumbs a:hover {
+    color: var(--accent);
+  }
+
+  .svc-hero h1 {
+    font-size: var(--step-4);
+    max-width: 16ch;
+  }
+
+  .svc-lede {
+    margin-top: 1.3rem;
+    max-width: 50ch;
+  }
+
+  .svc-facts {
+    margin: 2rem 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 clamp(1.5rem, 4vw, 3rem);
+    border-top: 1px solid var(--line);
+    padding-top: 1.4rem;
+  }
+
+  .svc-facts dt {
+    font-family: var(--font-display);
+    font-size: 0.74rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .svc-facts dd {
+    margin: 0.35rem 0 0;
+    font-family: var(--font-display);
+    font-size: var(--step-0);
+    color: var(--ink);
+  }
+
+  .svc-actions {
+    margin-top: 2rem;
+  }
+
+  .svc-hero-media .media {
+    aspect-ratio: 5 / 4;
+  }
+
+  @media (min-width: 900px) {
+    .svc-hero-inner {
+      grid-template-columns: 1.1fr 0.9fr;
+    }
+  }
+
+  /* --- body --- */
+  .svc-body-inner {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+
+  .svc-prose p {
+    font-size: var(--step-1);
+    line-height: 1.6;
+    color: var(--ink-soft);
+    max-width: 56ch;
+  }
+
+  .svc-prose p + p {
+    margin-top: 1.2rem;
+  }
+
+  .svc-rail h2 {
+    font-size: var(--step-1);
+    margin-bottom: 1.1rem;
+  }
+
+  .svc-rail-second {
+    margin-top: 2.4rem;
+  }
+
+  .svc-benefits {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .svc-benefits li {
+    display: flex;
+    gap: 0.65rem;
+    align-items: start;
+    color: var(--ink-soft);
+    font-size: 0.98rem;
+    line-height: 1.55;
+  }
+
+  .svc-benefits :global(svg) {
+    flex: none;
+    margin-top: 0.28rem;
+    color: var(--accent);
+  }
+
+  .svc-tags {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .svc-tags li {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    padding: 0.42rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    color: var(--ink-soft);
+  }
+
+  @media (min-width: 900px) {
+    .svc-body-inner {
+      grid-template-columns: 1.25fr 0.75fr;
+    }
+    .svc-rail {
+      position: sticky;
+      top: 6.5rem;
+      border-left: 1px solid var(--line);
+      padding-left: clamp(1.5rem, 3vw, 2.5rem);
+    }
+  }
+
+  /* --- experience --- */
+  .exp-title {
+    max-width: 16ch;
+  }
+
+  .exp-list {
+    list-style: none;
+    padding: 0;
+    margin: clamp(2rem, 4vw, 3rem) 0 0;
+    counter-reset: step;
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .exp-step {
+    counter-increment: step;
+    padding: 1.6rem 0;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .exp-step h3 {
+    font-size: var(--step-1);
+    display: flex;
+    align-items: baseline;
+    gap: 0.8rem;
+  }
+
+  .exp-step h3::before {
+    content: counter(step, decimal-leading-zero);
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    font-family: var(--font-display);
+  }
+
+  .exp-step p {
+    color: var(--ink-soft);
+    max-width: 52ch;
+  }
+
+  @media (min-width: 860px) {
+    .exp-step {
+      grid-template-columns: 0.34fr 1fr;
+      gap: clamp(1.5rem, 3vw, 3rem);
+      align-items: start;
+    }
+  }
+
+  /* --- related --- */
+  .rel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
+  }
+
+  .rel-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: clamp(1.25rem, 2.5vw, 2rem);
+  }
+
+  .rel {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .rel-media {
+    aspect-ratio: 16 / 10;
+    margin-bottom: 1rem;
+  }
+
+  .rel-media img {
+    transition: transform 0.7s var(--ease);
+  }
+
+  .rel:hover .rel-media img {
+    transform: scale(1.04);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rel:hover .rel-media img {
+      transform: none;
+    }
+  }
+
+  .rel h3 {
+    font-size: var(--step-1);
+  }
+
+  .rel:hover h3 {
+    color: var(--accent);
+  }
+
+  .rel p {
+    margin-top: 0.4rem;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+  }
+
+  @media (min-width: 760px) {
+    .rel-list {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

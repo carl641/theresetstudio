@@ -1,0 +1,71 @@
+---
+/*
+ * Wordmark plus a minimal geometric mark: a disc divided at the waterline,
+ * warm above and deep below. It stands in for the contrast loop and is
+ * deliberately simple.
+ *
+ * TODO: swap for the finished identity once brand design is complete. Only
+ * this file and public/favicon.svg need to change.
+ */
+interface Props {
+  /** `full` shows the wordmark, `mark` shows the disc alone. */
+  variant?: 'full' | 'mark';
+  class?: string;
+}
+const { variant = 'full', class: className = '' } = Astro.props;
+---
+
+<span class={`logo ${className}`} data-variant={variant}>
+  <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+    <circle cx="16" cy="16" r="15" fill="none" stroke="currentColor" stroke-width="1.25" />
+    <path d="M1.6 19.4a14.9 14.9 0 0 0 28.8 0Z" fill="currentColor" opacity="0.9" />
+    <path d="M1.6 19.4h28.8" stroke="currentColor" stroke-width="1.25" />
+  </svg>
+  {
+    variant === 'full' && (
+      <span class="logo-word">
+        <span class="logo-the">The</span>
+        <span class="logo-name">Reset Studio</span>
+      </span>
+    )
+  }
+</span>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: currentColor;
+    text-decoration: none;
+  }
+
+  .logo-mark {
+    width: 1.75rem;
+    height: 1.75rem;
+    flex: none;
+  }
+
+  .logo-word {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+  }
+
+  .logo-the {
+    font-family: var(--font-display);
+    font-size: 0.6rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    opacity: 0.65;
+    margin-bottom: 0.18em;
+  }
+
+  .logo-name {
+    font-family: var(--font-display);
+    font-size: 1.06rem;
+    font-weight: 500;
+    letter-spacing: -0.012em;
+    white-space: nowrap;
+  }
+</style>

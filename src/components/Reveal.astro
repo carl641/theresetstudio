@@ -1,0 +1,34 @@
+---
+/*
+ * Entrance reveal wrapper. Adds the hook the IntersectionObserver in
+ * Base.astro looks for. Under `prefers-reduced-motion: reduce` the CSS never
+ * applies the offset and the script marks everything visible immediately, so
+ * content is always present.
+ *
+ * Motivation for the motion: sections arrive in reading order, which gives the
+ * page a settling rhythm that matches what the studio is selling. It is the
+ * only entrance animation on the site.
+ *
+ * Every remaining prop is forwarded to the root element. That matters for two
+ * reasons: it carries Astro's `data-astro-cid-*` scope attribute through, so a
+ * parent page can style the wrapper with its own scoped CSS, and it lets
+ * callers attach hooks such as `id` or `data-topic`.
+ */
+interface Props {
+  as?: keyof HTMLElementTagNameMap;
+  /** Milliseconds. Use small increments for a stagger, never above ~240. */
+  delay?: number;
+  class?: string;
+  [key: string]: unknown;
+}
+const { as: Tag = 'div', delay = 0, class: className, ...rest } = Astro.props;
+---
+
+<Tag
+  data-reveal
+  class={className}
+  style={delay ? `--reveal-delay:${delay}ms` : undefined}
+  {...rest}
+>
+  <slot />
+</Tag>

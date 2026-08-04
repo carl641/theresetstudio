@@ -1,0 +1,301 @@
+---
+import { Icon } from 'astro-icon/components';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Reveal from '../components/Reveal.astro';
+import Accordion from '../components/Accordion.astro';
+import { faqGroups, allFaqs } from '../data/faqs';
+import { site } from '../data/site';
+
+const arc = [
+  {
+    time: 'The first fifteen minutes',
+    title: 'Arrival and intake',
+    body: 'Health history and a short conversation about what you are actually trying to change. This is where we find out about conditions, medications and anything that affects whether heat, cold or compression are appropriate for you.',
+  },
+  {
+    time: 'Before anything starts',
+    title: 'A walk through the space',
+    body: 'You see the rooms, the plunge, the sauna and where everything lives before you are asked to use any of it. Nobody is put into cold water having never seen it.',
+  },
+  {
+    time: 'The session',
+    title: 'Guided, and paced by you',
+    body: 'First sessions are staffed. Someone walks you through the breathing, sets the timer where you can see it, and stays in the room. You can stop at any point and it will not be treated as a failure.',
+  },
+  {
+    time: 'Afterwards',
+    title: 'A proper landing',
+    body: 'Time to rewarm, sit and drink something before you leave. We will also tell you honestly what we think a sensible next visit looks like, which is sometimes less than you expected.',
+  },
+];
+
+const prep = [
+  {
+    group: 'Bring',
+    items: [
+      'Swimwear for sauna, plunge or contrast therapy',
+      'Loose, comfortable clothing for compression, sound therapy and chiropractic care',
+      'Towels, water and toiletries are provided',
+    ],
+  },
+  {
+    group: 'Timing',
+    items: [
+      'Arrive fifteen minutes early on your first visit',
+      'Ten minutes is plenty after that',
+      'Leave a buffer afterwards, especially for sound therapy and Flowpresso',
+    ],
+  },
+  {
+    group: 'Food and water',
+    items: [
+      'Something light one to two hours before',
+      'Hydrate across the day rather than all at once beforehand',
+      'Skip alcohol before any heat or cold session',
+    ],
+  },
+  {
+    group: 'Tell us about',
+    items: [
+      'Pregnancy, cardiovascular conditions or high blood pressure',
+      'Recent surgery, injuries or implanted devices',
+      'Any medication that affects heat tolerance or blood pressure',
+    ],
+  },
+];
+---
+
+<Base
+  title="First Visit"
+  description="What to expect on your first visit to The Reset Studio, how to prepare, and answers to the questions people ask most before booking."
+  schema={[
+    {
+      '@type': 'FAQPage',
+      mainEntity: allFaqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
+  ]}
+>
+  <PageHero
+    kicker="Your first visit"
+    title="Nobody gets thrown in at the deep end."
+    lede="Most people arrive having never done any of this properly. Your first visit is built around that, and the pacing is set by you rather than by a protocol."
+  />
+
+  <!-- The arc of a first visit -->
+  <section class="section" id="what-to-expect">
+    <div class="shell">
+      <Reveal>
+        <h2 class="arc-title">How the visit goes.</h2>
+      </Reveal>
+
+      <ol class="arc">
+        {
+          arc.map((step, i) => (
+            <Reveal as="li" class="arc-step" delay={Math.min(i * 70, 180)}>
+              <p class="arc-time">{step.time}</p>
+              <div class="arc-body">
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
+              </div>
+            </Reveal>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Preparation, grouped rather than one long list -->
+  <section class="section band" id="preparing">
+    <div class="shell">
+      <Reveal class="prep-head">
+        <h2>Preparing for your visit</h2>
+        <p>
+          None of this is complicated, and the studio has spares of most things. The one section
+          worth reading properly is the last one.
+        </p>
+      </Reveal>
+
+      <div class="prep-grid">
+        {
+          prep.map((block, i) => (
+            <Reveal class="prep-block" delay={(i % 2) * 70}>
+              <h3>{block.group}</h3>
+              <ul>
+                {block.items.map((item) => (
+                  <li>
+                    <Icon name="ph:check" size={15} />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+          ))
+        }
+      </div>
+
+      <Reveal class="prep-note" delay={140}>
+        <p>
+          If you are managing an ongoing condition, are pregnant, or are unsure whether any of this
+          is appropriate for you, speak with your healthcare provider first. We are glad to talk to
+          them about what a session involves. Chiropractic care is provided by {site.clinicalEntity}
+          and begins with a full consultation.
+        </p>
+      </Reveal>
+    </div>
+  </section>
+
+  <!-- FAQs -->
+  <section class="section" id="faqs">
+    <div class="shell">
+      <Reveal class="faq-head">
+        <h2>Questions people ask before booking</h2>
+      </Reveal>
+      <Accordion groups={faqGroups} />
+    </div>
+  </section>
+
+  <CtaBand
+    heading="Book your first visit."
+    body="Call the studio rather than booking online for a first appointment. Five minutes on the phone means you arrive to the right service instead of the one that sounded good."
+    secondary={{ label: 'View services', href: '/services/' }}
+  />
+</Base>
+
+<style>
+  .arc-title {
+    max-width: 14ch;
+  }
+
+  .arc {
+    list-style: none;
+    padding: 0;
+    margin: clamp(2.5rem, 5vw, 3.5rem) 0 0;
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .arc-step {
+    padding: 1.75rem 0;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .arc-time {
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .arc-body h3 {
+    font-size: var(--step-2);
+  }
+
+  .arc-body p {
+    margin-top: 0.75rem;
+    color: var(--ink-soft);
+    max-width: 60ch;
+  }
+
+  @media (min-width: 860px) {
+    .arc-step {
+      grid-template-columns: 0.34fr 1fr;
+      gap: clamp(1.5rem, 3vw, 3rem);
+      align-items: start;
+    }
+    .arc-time {
+      padding-top: 0.5rem;
+    }
+  }
+
+  /* --- preparation --- */
+  .prep-head {
+    max-width: 56ch;
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .prep-head p {
+    margin-top: 1.1rem;
+    color: var(--ink-soft);
+  }
+
+  .prep-grid {
+    display: grid;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .prep-block {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: clamp(1.4rem, 2.5vw, 1.9rem);
+  }
+
+  .prep-block h3 {
+    font-size: var(--step-0);
+    font-family: var(--font-display);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    padding-bottom: 0.9rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .prep-block ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  .prep-block li {
+    display: flex;
+    gap: 0.6rem;
+    align-items: start;
+    color: var(--ink-soft);
+    font-size: 0.97rem;
+    line-height: 1.5;
+  }
+
+  .prep-block :global(svg) {
+    flex: none;
+    margin-top: 0.28rem;
+    color: var(--accent);
+  }
+
+  .prep-note {
+    margin-top: clamp(2rem, 4vw, 2.5rem);
+  }
+
+  .prep-note p {
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+    max-width: 72ch;
+  }
+
+  @media (min-width: 780px) {
+    .prep-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .faq-head {
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .faq-head h2 {
+    max-width: 18ch;
+  }
+</style>
