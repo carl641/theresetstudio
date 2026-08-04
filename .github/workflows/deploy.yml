@@ -1,9 +1,12 @@
 # Builds the Astro site and publishes it to GitHub Pages.
 #
-# ONE-TIME SETUP: in the repository, go to Settings -> Pages and set
-# "Build and deployment" -> Source to "GitHub Actions". Until that is changed,
-# Pages runs the legacy Jekyll builder against this repository, which fails
-# because Jekyll reads Astro's `---` component fences as YAML front matter.
+# The "Use the Actions builder" step below switches the Pages source from the
+# legacy branch-and-Jekyll builder to this workflow. Until that switch takes
+# effect, GitHub also runs its auto-generated "pages build and deployment"
+# workflow, which fails because Jekyll reads Astro's `---` component fences as
+# YAML front matter. That failure is harmless (a failed Jekyll build never
+# publishes, so it cannot overwrite what this workflow deploys), but it is
+# noisy, and the step below is what stops it.
 
 name: Deploy to GitHub Pages
 
@@ -33,6 +36,31 @@ jobs:
         with:
           node-version: 22
           cache: npm
+
+      # Sets the Pages source to this workflow, which is the same thing as
+      # choosing "GitHub Actions" under Settings -> Pages. Without it, Pages
+      # stays on the legacy branch source and keeps running Jekyll over the
+      # Astro source on every push. Never allowed to fail the build: if the
+      # token cannot change the setting, the deploy below still works and the
+      # setting just has to be changed by hand.
+      - name: Use the Actions builder for Pages
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          code=$(curl -sS -o /tmp/pages.json -w '%{http_code}' -X PUT \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/pages" \
+            -d '{"build_type":"workflow"}')
+          echo "PUT /pages -> HTTP $code"
+          cat /tmp/pages.json
+          if [ "$code" = "204" ] || [ "$code" = "200" ]; then
+            echo "Pages source is now the Actions builder."
+          else
+            echo "Could not change it automatically. Set Settings -> Pages -> Source to 'GitHub Actions' by hand."
+          fi
 
       # Resolves the correct origin and subpath for this Pages site. A project
       # page gives /<repo>/; attaching a custom domain gives /. The build reads

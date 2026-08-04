@@ -24,13 +24,20 @@ API dependency.
 
 ### GitHub Pages
 
-`.github/workflows/deploy.yml` builds the site and publishes it on every push to `main`.
+Live at **https://carl641.github.io/theresetstudio/**.
 
-**It needs one setting changed by hand.** In the repository, go to **Settings → Pages → Build and
-deployment** and set **Source** to **GitHub Actions**. Until that is switched, Pages runs its
-legacy Jekyll builder against this repository, which fails with
-`Invalid YAML front matter in ... .astro` because Jekyll reads Astro's `---` component fences as
-YAML front matter. Astro is not a Jekyll site and cannot be built that way.
+`.github/workflows/deploy.yml` builds the site and publishes it on every push to `main`. It also
+sets the Pages source to the Actions builder, which is the same thing as choosing **GitHub
+Actions** under **Settings → Pages → Build and deployment → Source**.
+
+That setting matters because Pages defaults to a legacy branch source that runs Jekyll. Jekyll
+reads Astro's `---` component fences as YAML front matter and fails with
+`Invalid YAML front matter in ... .astro`, so GitHub's auto-generated "pages build and deployment"
+workflow goes red on every push. It is harmless (a failed Jekyll build never publishes, so it
+cannot overwrite this workflow's deployment) but it is noise, and switching the source removes it.
+
+If the workflow log says it could not change the setting automatically, change it by hand at
+**Settings → Pages**. Astro is not a Jekyll site and cannot be built by Jekyll at all.
 
 The workflow reads the origin and subpath from `actions/configure-pages`, so the same build works
 whether the site is served from `carl641.github.io/theresetstudio/` or from a custom domain at the
