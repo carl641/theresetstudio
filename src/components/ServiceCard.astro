@@ -2,6 +2,7 @@
 import { Icon } from 'astro-icon/components';
 import type { Service } from '../data/services';
 import { displayName } from '../data/services';
+import { url } from '../lib/url';
 
 interface Props {
   service: Service;
@@ -12,12 +13,12 @@ const { service, size = 'default' } = Astro.props;
 ---
 
 <article class:list={['card', `card-${size}`]}>
-  <a class="card-link" href={`/services/${service.slug}/`}>
+  <a class="card-link" href={url(`/services/${service.slug}/`)}>
     <span class="visually-hidden">{service.name}</span>
   </a>
   <div class="card-media media">
     <img
-      src={service.media}
+      src={url(service.media)}
       alt=""
       loading="lazy"
       decoding="async"

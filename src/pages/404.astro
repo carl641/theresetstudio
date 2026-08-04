@@ -2,6 +2,7 @@
 import { Icon } from 'astro-icon/components';
 import Base from '../layouts/Base.astro';
 import { site, cta } from '../data/site';
+import { url } from '../lib/url';
 
 const routes = [
   { label: 'All services', href: '/services/', note: 'Fourteen therapies, wellness and clinical.' },
@@ -24,8 +25,8 @@ const routes = [
           The link is wrong or the page has moved. Nothing is broken on your end.
         </p>
         <div class="nf-actions">
-          <a href="/" class="btn">Back to the studio</a>
-          <a href={site.bookingUrl} class="btn btn-ghost">{cta.book}</a>
+          <a href={url('/')} class="btn">Back to the studio</a>
+          <a href={url(site.bookingUrl)} class="btn btn-ghost">{cta.book}</a>
         </div>
       </div>
 
@@ -33,7 +34,7 @@ const routes = [
         {
           routes.map((r) => (
             <li>
-              <a href={r.href}>
+              <a href={url(r.href)}>
                 <span class="nf-route-label">
                   {r.label}
                   <Icon name="ph:arrow-right" size={15} />

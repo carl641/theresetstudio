@@ -6,6 +6,7 @@ import CtaBand from '../components/CtaBand.astro';
 import Reveal from '../components/Reveal.astro';
 import { memberships, packages, giftCard, membershipBenefits } from '../data/memberships';
 import { site, cta } from '../data/site';
+import { url } from '../lib/url';
 
 const money = (n: number) => `$${n.toLocaleString('en-US')}`;
 ---
@@ -51,7 +52,7 @@ const money = (n: number) => `$${n.toLocaleString('en-US')}`;
               ))}
             </ul>
 
-            <a href={site.bookingUrl} class:list={['btn', 'tier-cta', { 'btn-ghost': !m.highlight }]}>
+            <a href={url(site.bookingUrl)} class:list={['btn', 'tier-cta', { 'btn-ghost': !m.highlight }]}>
               {cta.book}
             </a>
           </Reveal>
@@ -124,14 +125,14 @@ const money = (n: number) => `$${n.toLocaleString('en-US')}`;
         <div class="gift-copy">
           <h2>{giftCard.title}</h2>
           <p>{giftCard.body}</p>
-          <a href={giftCard.href} class="link">
+          <a href={url(giftCard.href)} class="link">
             Buy a gift card
             <Icon name="ph:arrow-right" size={16} />
           </a>
         </div>
         <div class="media gift-media">
           <img
-            src="/media/field-amber.webp"
+            src={url('/media/field-amber.webp')}
             alt=""
             loading="lazy"
             decoding="async"

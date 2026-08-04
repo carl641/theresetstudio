@@ -1,0 +1,64 @@
+# Builds the Astro site and publishes it to GitHub Pages.
+#
+# ONE-TIME SETUP: in the repository, go to Settings -> Pages and set
+# "Build and deployment" -> Source to "GitHub Actions". Until that is changed,
+# Pages runs the legacy Jekyll builder against this repository, which fails
+# because Jekyll reads Astro's `---` component fences as YAML front matter.
+
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  # Lets you publish a feature branch manually from the Actions tab.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Let a running deploy finish rather than cancelling it mid-publish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Resolves the correct origin and subpath for this Pages site. A project
+      # page gives /<repo>/; attaching a custom domain gives /. The build reads
+      # both, so no config change is needed when the domain goes live.
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - run: npm ci
+
+      - name: Build
+        env:
+          SITE_URL: ${{ steps.pages.outputs.origin }}
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: npm run build
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

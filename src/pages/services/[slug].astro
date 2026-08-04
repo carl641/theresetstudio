@@ -5,6 +5,7 @@ import Reveal from '../../components/Reveal.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import { services, bySlug, categories, displayName } from '../../data/services';
 import { site, cta } from '../../data/site';
+import { url } from '../../lib/url';
 
 export function getStaticPaths() {
   return services.map((service) => ({ params: { slug: service.slug }, props: { service } }));
@@ -39,9 +40,9 @@ const related = service.pairsWith.map((slug) => bySlug(slug)).filter(Boolean);
       <div class="shell svc-hero-inner">
         <Reveal class="svc-hero-copy">
           <nav class="crumbs" aria-label="Breadcrumb">
-            <a href="/services/">Services</a>
+            <a href={url('/services/')}>Services</a>
             <Icon name="ph:caret-right" size={13} />
-            <a href={`/services/#${service.category === 'recovery' ? 'wellness-and-recovery' : 'chiropractic-care'}`}>
+            <a href={url(`/services/#${service.category === 'recovery' ? 'wellness-and-recovery' : 'chiropractic-care'}`)}>
               {category.shortLabel}
             </a>
           </nav>
@@ -73,14 +74,14 @@ const related = service.pairsWith.map((slug) => bySlug(slug)).filter(Boolean);
           </dl>
 
           <div class="svc-actions">
-            <a href={site.bookingUrl} class="btn">{cta.book}</a>
+            <a href={url(site.bookingUrl)} class="btn">{cta.book}</a>
           </div>
         </Reveal>
 
         <Reveal class="svc-hero-media" delay={90}>
           <div class="media">
             <img
-              src={service.media}
+              src={url(service.media)}
               alt=""
               width="1400"
               height="1000"
@@ -146,7 +147,7 @@ const related = service.pairsWith.map((slug) => bySlug(slug)).filter(Boolean);
           <div class="shell">
             <Reveal class="rel-head">
               <h2>Booked in the same visit as</h2>
-              <a href="/services/" class="link">
+              <a href={url('/services/')} class="link">
                 All services
                 <Icon name="ph:arrow-right" size={16} />
               </a>
@@ -154,9 +155,9 @@ const related = service.pairsWith.map((slug) => bySlug(slug)).filter(Boolean);
             <ul class="rel-list">
               {related.map((r, i) => (
                 <Reveal as="li" delay={i * 70}>
-                  <a href={`/services/${r!.slug}/`} class="rel">
+                  <a href={url(`/services/${r!.slug}/`)} class="rel">
                     <div class="media rel-media">
-                      <img src={r!.media} alt="" loading="lazy" decoding="async" width="1400" height="1000" />
+                      <img src={url(r!.media)} alt="" loading="lazy" decoding="async" width="1400" height="1000" />
                     </div>
                     <h3>{displayName(r!)}</h3>
                     <p>{r!.tagline}</p>

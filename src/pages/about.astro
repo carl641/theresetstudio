@@ -5,6 +5,7 @@ import PageHero from '../components/PageHero.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Reveal from '../components/Reveal.astro';
 import { site } from '../data/site';
+import { url } from '../lib/url';
 
 const principles = [
   {
@@ -89,7 +90,7 @@ const credentials = [
       <Reveal class="story-media" delay={90}>
         <div class="media">
           <img
-            src="/media/field-hollow.webp"
+            src={url('/media/field-hollow.webp')}
             alt=""
             loading="lazy"
             decoding="async"
@@ -146,7 +147,7 @@ const credentials = [
       <Reveal class="prac-media">
         <div class="media media-arch">
           <img
-            src="/media/portrait-placeholder.webp"
+            src={url('/media/portrait-placeholder.webp')}
             alt=""
             loading="lazy"
             decoding="async"
@@ -182,10 +183,10 @@ const credentials = [
           </p>
         </div>
         <div class="prac-actions">
-          <a href="/services/chiropractic-consultation/" class="btn btn-ghost">
+          <a href={url('/services/chiropractic-consultation/')} class="btn btn-ghost">
             Chiropractic consultation
           </a>
-          <a href="/services/#chiropractic-care" class="link">
+          <a href={url('/services/#chiropractic-care')} class="link">
             All chiropractic services
             <Icon name="ph:arrow-right" size={16} />
           </a>

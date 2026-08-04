@@ -7,6 +7,7 @@ import CtaBand from '../../components/CtaBand.astro';
 import Reveal from '../../components/Reveal.astro';
 import { byCategory, categories, services } from '../../data/services';
 import { site } from '../../data/site';
+import { url } from '../../lib/url';
 
 const recovery = byCategory('recovery');
 const chiropractic = byCategory('chiropractic');
@@ -82,7 +83,7 @@ const pairings = [
           independent professional practice operating within The Reset Studio. You book through us,
           you arrive once, and your clinical care and your recovery work are planned together.
         </p>
-        <a href="/about/#dr-candy-ellis" class="link">
+        <a href={url('/about/#dr-candy-ellis')} class="link">
           About {site.practitioner.name}
           <Icon name="ph:arrow-right" size={16} />
         </a>

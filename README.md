@@ -22,6 +22,27 @@ npm run preview  # serve the built site locally
 Deploy `dist/` to Netlify, Vercel, Cloudflare Pages, or any static host. There is no build-time
 API dependency.
 
+### GitHub Pages
+
+`.github/workflows/deploy.yml` builds the site and publishes it on every push to `main`.
+
+**It needs one setting changed by hand.** In the repository, go to **Settings → Pages → Build and
+deployment** and set **Source** to **GitHub Actions**. Until that is switched, Pages runs its
+legacy Jekyll builder against this repository, which fails with
+`Invalid YAML front matter in ... .astro` because Jekyll reads Astro's `---` component fences as
+YAML front matter. Astro is not a Jekyll site and cannot be built that way.
+
+The workflow reads the origin and subpath from `actions/configure-pages`, so the same build works
+whether the site is served from `carl641.github.io/theresetstudio/` or from a custom domain at the
+root. Nothing needs editing when the domain goes live.
+
+Internal links and asset paths go through `src/lib/url.ts`, which applies the base path. **Do not
+hardcode root-relative paths in templates** (`href="/services/"`), or they will break on the
+project-page URL. Use `url('/services/')` instead.
+
+To add a custom domain, put the hostname in `public/CNAME`, point DNS at GitHub, and update the
+`site` fallback in `astro.config.mjs` plus the sitemap URL in `public/robots.txt`.
+
 ---
 
 ## Before launch

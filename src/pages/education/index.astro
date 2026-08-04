@@ -4,6 +4,7 @@ import PageHero from '../../components/PageHero.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import Reveal from '../../components/Reveal.astro';
 import { getCollection } from 'astro:content';
+import { url } from '../../lib/url';
 
 const posts = (await getCollection('education', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
@@ -36,7 +37,7 @@ const fmt = (d: Date) =>
               The first pieces are being written now. In the meantime, the first visit page answers
               most of what people want to know before booking.
             </p>
-            <a href="/first-visit/" class="btn btn-ghost">
+            <a href={url('/first-visit/')} class="btn btn-ghost">
               What to expect
             </a>
           </div>
@@ -63,10 +64,10 @@ const fmt = (d: Date) =>
             </Reveal>
 
             <Reveal class="lead-post" data-topic={lead.data.topic} delay={70}>
-              <a href={`/education/${lead.id}/`}>
+              <a href={url(`/education/${lead.id}/`)}>
                 <div class="media lead-media">
                   <img
-                    src={lead.data.image ?? '/media/field-paper.webp'}
+                    src={url(lead.data.image ?? '/media/field-paper.webp')}
                     alt=""
                     loading="eager"
                     decoding="async"
@@ -88,7 +89,7 @@ const fmt = (d: Date) =>
             <ul class="post-list" data-list>
               {rest.map((p, i) => (
                 <Reveal as="li" class="post" data-topic={p.data.topic} delay={Math.min(i * 60, 180)}>
-                  <a href={`/education/${p.id}/`}>
+                  <a href={url(`/education/${p.id}/`)}>
                     <p class="post-meta">
                       {p.data.topic} <span class="dot">·</span> {fmt(p.data.date)}
                     </p>
