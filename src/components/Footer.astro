@@ -3,6 +3,7 @@ import { Icon } from 'astro-icon/components';
 import Logo from './Logo.astro';
 import { site, nav, cta, legalDisclaimer } from '../data/site';
 import { byCategory, displayName } from '../data/services';
+import { url } from '../lib/url';
 
 const year = new Date().getFullYear();
 const recovery = byCategory('recovery');
@@ -40,7 +41,7 @@ const iconFor: Record<string, string> = {
           {
             recovery.map((s) => (
               <li>
-                <a href={`/services/${s.slug}/`}>{displayName(s)}</a>
+                <a href={url(`/services/${s.slug}/`)}>{displayName(s)}</a>
               </li>
             ))
           }
@@ -53,7 +54,7 @@ const iconFor: Record<string, string> = {
           {
             chiropractic.map((s) => (
               <li>
-                <a href={`/services/${s.slug}/`}>{displayName(s)}</a>
+                <a href={url(`/services/${s.slug}/`)}>{displayName(s)}</a>
               </li>
             ))
           }
@@ -66,7 +67,7 @@ const iconFor: Record<string, string> = {
           {
             nav.map((item) => (
               <li>
-                <a href={item.href}>{item.label}</a>
+                <a href={url(item.href)}>{item.label}</a>
               </li>
             ))
           }
@@ -92,7 +93,7 @@ const iconFor: Record<string, string> = {
           <a href={site.phoneHref}>{site.phone}</a>
           <a href={`mailto:${site.email}`}>{site.email}</a>
         </address>
-        <a href={site.bookingUrl} class="btn btn-sm foot-cta">{cta.book}</a>
+        <a href={url(site.bookingUrl)} class="btn btn-sm foot-cta">{cta.book}</a>
       </div>
     </div>
 

@@ -1,5 +1,6 @@
 ---
 import Reveal from './Reveal.astro';
+import { url } from '../lib/url';
 
 interface Props {
   /** Small contextual line above the title. Used sparingly, never on every page. */
@@ -28,7 +29,7 @@ const hasSide = Boolean(media || facts?.length);
         <Reveal class="page-hero-side" delay={90}>
           {media && (
             <div class="media page-hero-media">
-              <img src={media} alt="" loading="eager" decoding="async" width="1400" height="1000" />
+              <img src={url(media)} alt="" loading="eager" decoding="async" width="1400" height="1000" />
             </div>
           )}
           {facts && facts.length > 0 && (

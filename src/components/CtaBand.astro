@@ -1,6 +1,7 @@
 ---
 import { site, cta } from '../data/site';
 import Reveal from './Reveal.astro';
+import { url } from '../lib/url';
 
 interface Props {
   heading?: string;
@@ -18,15 +19,15 @@ const {
 
 <section class="cta-band">
   <div class="cta-media" aria-hidden="true">
-    <img src="/media/field-thicket.webp" alt="" loading="lazy" decoding="async" width="1400" height="1000" />
+    <img src={url('/media/field-thicket.webp')} alt="" loading="lazy" decoding="async" width="1400" height="1000" />
   </div>
   <div class="shell cta-inner">
     <Reveal class="cta-copy">
       <h2>{heading}</h2>
       <p>{body}</p>
       <div class="cta-actions">
-        <a href={site.bookingUrl} class="btn btn-on-dark">{cta.book}</a>
-        {secondary && <a href={secondary.href} class="btn btn-ghost-on-dark">{secondary.label}</a>}
+        <a href={url(site.bookingUrl)} class="btn btn-on-dark">{cta.book}</a>
+        {secondary && <a href={url(secondary.href)} class="btn btn-ghost-on-dark">{secondary.label}</a>}
       </div>
     </Reveal>
   </div>

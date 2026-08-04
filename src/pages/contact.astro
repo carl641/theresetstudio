@@ -5,6 +5,7 @@ import PageHero from '../components/PageHero.astro';
 import Reveal from '../components/Reveal.astro';
 import { site } from '../data/site';
 import { services, categories } from '../data/services';
+import { url } from '../lib/url';
 
 const hasAddress = Boolean(site.address.line1 && site.address.city);
 const addressLine = hasAddress
@@ -133,7 +134,7 @@ const directionsHref = hasAddress
             />
           ) : (
             <div class="map-pending">
-              <img src="/media/field-steam.webp" alt="" loading="lazy" decoding="async" width="2400" height="1100" />
+              <img src={url('/media/field-steam.webp')} alt="" loading="lazy" decoding="async" width="2400" height="1100" />
               <div class="map-pending-copy">
                 <Icon name="ph:map-pin-simple" size={24} />
                 <p>Location announced with our opening.</p>

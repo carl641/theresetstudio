@@ -8,6 +8,7 @@ import { site, cta } from '../data/site';
 import { bySlug, displayName } from '../data/services';
 import { membershipBenefits } from '../data/memberships';
 import { getCollection } from 'astro:content';
+import { url } from '../lib/url';
 
 /* The hero card is the studio's signature service; the four beside it are the
    rest of the featured set. Five services, five cells, no empty tiles. */
@@ -75,14 +76,14 @@ const fmt = (d: Date) =>
           built around nervous system regulation.
         </p>
         <div class="hero-actions">
-          <a href={site.bookingUrl} class="btn">{cta.book}</a>
-          <a href="/services/" class="btn btn-ghost">{cta.services}</a>
+          <a href={url(site.bookingUrl)} class="btn">{cta.book}</a>
+          <a href={url('/services/')} class="btn btn-ghost">{cta.services}</a>
         </div>
       </div>
 
       <div class="hero-media media">
         <img
-          src="/media/field-thermal.webp"
+          src={url('/media/field-thermal.webp')}
           alt="Abstract light study moving from deep green through to ember, the temperature range of a contrast therapy session"
           width="1400"
           height="1900"
@@ -121,7 +122,7 @@ const fmt = (d: Date) =>
     <div class="shell">
       <Reveal class="sec-head">
         <h2>Start with the ones people come back for.</h2>
-        <a href="/services/" class="link">
+        <a href={url('/services/')} class="link">
           All fourteen services
           <Icon name="ph:arrow-right" size={16} />
         </a>
@@ -130,10 +131,10 @@ const fmt = (d: Date) =>
       <div class="bento">
         <Reveal class="bento-hero">
           <article class="feature">
-            <a class="feature-link" href={`/services/${hero.slug}/`}>
+            <a class="feature-link" href={url(`/services/${hero.slug}/`)}>
               <span class="visually-hidden">{hero.name}</span>
             </a>
-            <img src={hero.media} alt="" loading="lazy" decoding="async" width="1400" height="1900" />
+            <img src={url(hero.media)} alt="" loading="lazy" decoding="async" width="1400" height="1900" />
             <div class="feature-body">
               <p class="feature-eyebrow">The signature session</p>
               <h3>{hero.name}</h3>
@@ -182,7 +183,7 @@ const fmt = (d: Date) =>
       </ol>
 
       <Reveal class="loop-foot" delay={140}>
-        <a href="/services/contrast-therapy/" class="link">
+        <a href={url('/services/contrast-therapy/')} class="link">
           More on contrast therapy
           <Icon name="ph:arrow-right" size={16} />
         </a>
@@ -196,7 +197,7 @@ const fmt = (d: Date) =>
       <Reveal class="practitioner-media">
         <div class="media media-arch">
           <img
-            src="/media/portrait-placeholder.webp"
+            src={url('/media/portrait-placeholder.webp')}
             alt=""
             loading="lazy"
             decoding="async"
@@ -219,8 +220,8 @@ const fmt = (d: Date) =>
           The distinction is legal and clinical, not something you have to manage.
         </p>
         <div class="practitioner-actions">
-          <a href="/about/" class="btn btn-ghost">Meet Dr. Ellis</a>
-          <a href="/services/chiropractic-consultation/" class="link">
+          <a href={url('/about/')} class="btn btn-ghost">Meet Dr. Ellis</a>
+          <a href={url('/services/chiropractic-consultation/')} class="link">
             Chiropractic consultation
             <Icon name="ph:arrow-right" size={16} />
           </a>
@@ -239,7 +240,7 @@ const fmt = (d: Date) =>
             One sauna is pleasant. Two sessions a week for three months is a different thing
             entirely, and membership is how people actually get there rather than intending to.
           </p>
-          <a href="/memberships/" class="btn">{cta.memberships}</a>
+          <a href={url('/memberships/')} class="btn">{cta.memberships}</a>
         </div>
         <ul class="member-list">
           {
@@ -262,7 +263,7 @@ const fmt = (d: Date) =>
         <div class="shell">
           <Reveal class="sec-head">
             <h2>Worth understanding before you book.</h2>
-            <a href="/education/" class="link">
+            <a href={url('/education/')} class="link">
               All articles
               <Icon name="ph:arrow-right" size={16} />
             </a>
@@ -270,10 +271,10 @@ const fmt = (d: Date) =>
 
           <div class="edu-grid">
             <Reveal class="edu-lead">
-              <a href={`/education/${lead.id}/`}>
+              <a href={url(`/education/${lead.id}/`)}>
                 <div class="media edu-lead-media">
                   <img
-                    src={lead.data.image ?? '/media/field-paper.webp'}
+                    src={url(lead.data.image ?? '/media/field-paper.webp')}
                     alt=""
                     loading="lazy"
                     decoding="async"
@@ -292,7 +293,7 @@ const fmt = (d: Date) =>
             <ul class="edu-rest">
               {rest.map((p, i) => (
                 <Reveal as="li" delay={80 + i * 80}>
-                  <a href={`/education/${p.id}/`}>
+                  <a href={url(`/education/${p.id}/`)}>
                     <p class="edu-meta">
                       {p.data.topic} <span class="edu-dot">·</span> {fmt(p.data.date)}
                     </p>
