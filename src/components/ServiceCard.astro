@@ -1,0 +1,158 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { Service } from '../data/services';
+import { displayName } from '../data/services';
+
+interface Props {
+  service: Service;
+  /** `tall` gives the card a portrait image, used to break grid rhythm. */
+  size?: 'default' | 'tall' | 'wide';
+}
+const { service, size = 'default' } = Astro.props;
+---
+
+<article class:list={['card', `card-${size}`]}>
+  <a class="card-link" href={`/services/${service.slug}/`}>
+    <span class="visually-hidden">{service.name}</span>
+  </a>
+  <div class="card-media media">
+    <img
+      src={service.media}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      width="1400"
+      height={size === 'tall' ? 1900 : 1000}
+    />
+  </div>
+  <div class="card-body">
+    <h3 class="card-title">{displayName(service)}</h3>
+    <p class="card-tagline">{service.tagline}</p>
+    <p class="card-meta">
+      {service.duration}
+      {service.category === 'chiropractic' && <span class="card-provider">Dr. Candy, LLC</span>}
+    </p>
+    <span class="card-more">
+      Read more
+      <Icon name="ph:arrow-right" size={15} />
+    </span>
+  </div>
+</article>
+
+<style>
+  .card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    overflow: hidden;
+    transition:
+      transform 0.4s var(--ease),
+      border-color 0.4s var(--ease),
+      box-shadow 0.4s var(--ease);
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: var(--line-strong);
+    box-shadow: 0 18px 40px -24px rgb(var(--shadow-tint) / 0.4);
+  }
+
+  /* Whole card is the target. The inner text stays selectable. */
+  .card-link {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+  }
+
+  .card-media {
+    border-radius: 0;
+    aspect-ratio: 7 / 5;
+    flex: none;
+  }
+
+  .card-tall .card-media {
+    aspect-ratio: 4 / 5;
+  }
+
+  .card-wide .card-media {
+    aspect-ratio: 16 / 9;
+  }
+
+  .card-media img {
+    transition: transform 0.7s var(--ease);
+  }
+
+  .card:hover .card-media img {
+    transform: scale(1.035);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card:hover {
+      transform: none;
+    }
+    .card:hover .card-media img {
+      transform: none;
+    }
+  }
+
+  .card-body {
+    padding: 1.4rem 1.4rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .card-title {
+    font-size: var(--step-1);
+    letter-spacing: -0.014em;
+  }
+
+  .card-tagline {
+    margin-top: 0.5rem;
+    color: var(--ink-soft);
+    font-size: 0.96rem;
+    line-height: 1.55;
+  }
+
+  .card-meta {
+    margin-top: 0.9rem;
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .card-provider {
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    font-size: 0.74rem;
+    letter-spacing: 0.03em;
+  }
+
+  .card-more {
+    margin-top: auto;
+    padding-top: 1.2rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .card-more :global(svg) {
+    transition: transform 0.35s var(--ease);
+  }
+
+  .card:hover .card-more :global(svg) {
+    transform: translateX(4px);
+  }
+</style>

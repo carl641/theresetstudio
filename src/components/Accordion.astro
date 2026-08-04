@@ -1,0 +1,114 @@
+---
+import { Icon } from 'astro-icon/components';
+import type { FaqGroup } from '../data/faqs';
+
+interface Props {
+  groups: FaqGroup[];
+}
+const { groups } = Astro.props;
+---
+
+<div class="faq">
+  {
+    groups.map((group) => (
+      <section class="faq-group">
+        <h3 class="faq-group-title">{group.title}</h3>
+        <div class="faq-items">
+          {group.items.map((item) => (
+            <details class="faq-item">
+              <summary>
+                <span>{item.q}</span>
+                <Icon name="ph:plus" size={18} class="faq-icon" />
+              </summary>
+              <div class="faq-answer">
+                <p>{item.a}</p>
+              </div>
+            </details>
+          ))}
+        </div>
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  .faq {
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 3.5rem);
+  }
+
+  .faq-group {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .faq-group-title {
+    font-size: var(--step-1);
+    color: var(--ink);
+  }
+
+  .faq-items {
+    border-top: 1px solid var(--line);
+  }
+
+  .faq-item {
+    border-bottom: 1px solid var(--line);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.1rem 0;
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--font-display);
+    font-size: var(--step-0);
+    font-weight: 500;
+    color: var(--ink);
+    transition: color 0.2s var(--ease);
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary:hover {
+    color: var(--accent);
+  }
+
+  .faq-icon {
+    flex: none;
+    color: var(--accent);
+    transition: transform 0.3s var(--ease);
+  }
+
+  .faq-item[open] .faq-icon {
+    transform: rotate(45deg);
+  }
+
+  .faq-answer {
+    padding-bottom: 1.25rem;
+    color: var(--ink-soft);
+    max-width: 68ch;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .faq-icon {
+      transition: none;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .faq-group {
+      grid-template-columns: 0.4fr 1fr;
+      gap: clamp(2rem, 4vw, 4rem);
+      align-items: start;
+    }
+    .faq-group-title {
+      position: sticky;
+      top: 6.5rem;
+    }
+  }
+</style>

@@ -1,0 +1,672 @@
+---
+import { Icon } from 'astro-icon/components';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Reveal from '../components/Reveal.astro';
+import { site } from '../data/site';
+import { services, categories } from '../data/services';
+
+const hasAddress = Boolean(site.address.line1 && site.address.city);
+const addressLine = hasAddress
+  ? [site.address.line1, site.address.line2, site.address.city, site.address.region, site.address.postal]
+      .filter(Boolean)
+      .join(', ')
+  : '';
+
+/* TODO: set this to your form handler (Netlify Forms, Formspree, Basin, or an
+   endpoint on your booking platform). While it is empty the form stays
+   functional but tells the visitor to call or email instead of silently
+   dropping their message. */
+const FORM_ENDPOINT = '';
+
+const mapSrc = hasAddress
+  ? `https://www.openstreetmap.org/export/embed.html?bbox=&layer=mapnik&marker=`
+  : '';
+const directionsHref = hasAddress
+  ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addressLine)}`
+  : '';
+---
+
+<Base
+  title="Contact"
+  description={`Get in touch with ${site.name}. Hours, location, directions and booking for wellness, recovery and chiropractic appointments.`}
+>
+  <PageHero
+    kicker="Contact"
+    title="Get in touch, or just come in."
+    lede="For a first appointment, calling beats booking online. Five minutes on the phone means you arrive to the right service rather than the one that sounded good on a website."
+  />
+
+  <!-- Reach us -->
+  <section class="section-tight">
+    <div class="shell reach">
+      <Reveal class="reach-block">
+        <h2>Hours</h2>
+        <dl class="hours">
+          {
+            site.hours.map((h) => (
+              <div class="hour-row">
+                <dt>{h.days}</dt>
+                <dd>{h.open && h.close ? `${h.open} to ${h.close}` : 'By appointment'}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="reach-note">
+          Chiropractic appointments with {site.practitioner.name} are scheduled separately within
+          these hours. Ask when you book.
+        </p>
+      </Reveal>
+
+      <Reveal class="reach-block" delay={70}>
+        <h2>Reach us</h2>
+        <ul class="channels">
+          <li>
+            <Icon name="ph:phone" size={18} />
+            <div>
+              <span class="channel-label">Phone</span>
+              <a href={site.phoneHref}>{site.phone}</a>
+            </div>
+          </li>
+          <li>
+            <Icon name="ph:envelope-simple" size={18} />
+            <div>
+              <span class="channel-label">Email</span>
+              <a href={`mailto:${site.email}`}>{site.email}</a>
+            </div>
+          </li>
+          {
+            site.social.map((s) => (
+              <li>
+                <Icon name={s.icon === 'instagram' ? 'ph:instagram-logo' : 'ph:facebook-logo'} size={18} />
+                <div>
+                  <span class="channel-label">{s.label}</span>
+                  <a href={s.href} target="_blank" rel="noopener">
+                    Follow the studio
+                  </a>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </Reveal>
+
+      <Reveal class="reach-block" delay={140}>
+        <h2>Location</h2>
+        {
+          hasAddress ? (
+            <>
+              <address class="address">{addressLine}</address>
+              <a href={directionsHref} class="link" target="_blank" rel="noopener">
+                Get directions
+                <Icon name="ph:arrow-up-right" size={16} />
+              </a>
+            </>
+          ) : (
+            <div class="soon">
+              <p>
+                The studio address goes live with our opening announcement. Leave your details below
+                and we will tell you the moment doors open.
+              </p>
+              <a href="#book" class="link">
+                Join the list
+                <Icon name="ph:arrow-down" size={16} />
+              </a>
+            </div>
+          )
+        }
+      </Reveal>
+    </div>
+  </section>
+
+  <!-- Map -->
+  <section class="section-tight">
+    <div class="shell">
+      <Reveal class="map">
+        {
+          hasAddress ? (
+            <iframe
+              src={mapSrc}
+              title={`Map showing the location of ${site.name}`}
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            />
+          ) : (
+            <div class="map-pending">
+              <img src="/media/field-steam.webp" alt="" loading="lazy" decoding="async" width="2400" height="1100" />
+              <div class="map-pending-copy">
+                <Icon name="ph:map-pin-simple" size={24} />
+                <p>Location announced with our opening.</p>
+              </div>
+            </div>
+          )
+        }
+      </Reveal>
+    </div>
+  </section>
+
+  <!-- Booking enquiry -->
+  <section class="section band" id="book">
+    <div class="shell form-section">
+      <Reveal class="form-intro">
+        <h2>Book an appointment</h2>
+        <p>
+          Tell us roughly what you are after and we will come back with a time and the right
+          service. If you already know exactly what you want, calling is faster.
+        </p>
+        <a href={site.phoneHref} class="btn btn-ghost">Call {site.phone}</a>
+      </Reveal>
+
+      <Reveal class="form-wrap" delay={80}>
+        <form
+          class="form"
+          data-form
+          data-endpoint={FORM_ENDPOINT}
+          method="post"
+          action={FORM_ENDPOINT || undefined}
+          novalidate
+        >
+          <div class="field">
+            <label for="name">Your name</label>
+            <input id="name" name="name" type="text" autocomplete="name" required />
+            <p class="err" data-err-for="name" hidden></p>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" autocomplete="email" required />
+              <p class="err" data-err-for="email" hidden></p>
+            </div>
+
+            <div class="field">
+              <label for="phone">Phone</label>
+              <input id="phone" name="phone" type="tel" autocomplete="tel" />
+              <p class="hint">Optional, but it is the fastest way to get you booked.</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="service">What are you interested in?</label>
+            <select id="service" name="service">
+              <option value="">Not sure yet, help me choose</option>
+              <optgroup label={categories.recovery.label}>
+                {
+                  services
+                    .filter((s) => s.category === 'recovery')
+                    .map((s) => <option value={s.name}>{s.name}</option>)
+                }
+              </optgroup>
+              <optgroup label={categories.chiropractic.label}>
+                {
+                  services
+                    .filter((s) => s.category === 'chiropractic')
+                    .map((s) => <option value={s.name}>{s.name}</option>)
+                }
+              </optgroup>
+              <option value="Membership">Membership</option>
+              <option value="Gift card">Gift card</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="message">What are you hoping to change?</label>
+            <textarea id="message" name="message" rows="4"></textarea>
+            <p class="hint">
+              Sleep, pain, stress, recovery from training. Whatever it is, describing the problem is
+              more useful than naming a service.
+            </p>
+          </div>
+
+          <div class="field-check">
+            <input id="consent" name="consent" type="checkbox" required />
+            <label for="consent">
+              I am happy for {site.name} to contact me about this enquiry.
+            </label>
+          </div>
+          <p class="err" data-err-for="consent" hidden></p>
+
+          <button type="submit" class="btn form-submit" data-submit>
+            <span data-label>Send enquiry</span>
+            <span class="spinner" data-spinner hidden aria-hidden="true"></span>
+          </button>
+
+          <p class="form-status" data-status role="status" aria-live="polite" hidden></p>
+        </form>
+      </Reveal>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* --- reach --- */
+  .reach {
+    display: grid;
+    gap: clamp(2rem, 4vw, 3rem);
+  }
+
+  .reach-block h2 {
+    font-size: var(--step-1);
+    padding-bottom: 0.9rem;
+    margin-bottom: 1.1rem;
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .hours {
+    margin: 0;
+    display: grid;
+    gap: 0;
+  }
+
+  .hour-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .hour-row dt {
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+  }
+
+  .hour-row dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    text-align: right;
+  }
+
+  .reach-note {
+    margin-top: 1.2rem;
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+  }
+
+  .channels {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1.1rem;
+  }
+
+  .channels li {
+    display: flex;
+    gap: 0.8rem;
+    align-items: start;
+  }
+
+  .channels :global(svg) {
+    flex: none;
+    margin-top: 0.2rem;
+    color: var(--accent);
+  }
+
+  .channel-label {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 0.74rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 0.15rem;
+  }
+
+  .channels a {
+    text-decoration: none;
+    font-size: 1rem;
+  }
+
+  .channels a:hover {
+    color: var(--accent);
+  }
+
+  .address {
+    font-style: normal;
+    color: var(--ink-soft);
+    margin-bottom: 1.2rem;
+    max-width: 30ch;
+    line-height: 1.6;
+  }
+
+  .soon p {
+    color: var(--ink-soft);
+    margin-bottom: 1.2rem;
+    max-width: 34ch;
+  }
+
+  @media (min-width: 800px) {
+    .reach {
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(1.5rem, 4vw, 3.5rem);
+    }
+  }
+
+  /* --- map --- */
+  .map {
+    border-radius: var(--r-md);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    aspect-ratio: 21 / 9;
+    min-height: 260px;
+  }
+
+  .map iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+
+  .map-pending {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+  }
+
+  .map-pending img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .map-pending-copy {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 0.75rem;
+    padding: 1.75rem 2rem;
+    border-radius: var(--r-md);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    text-align: center;
+  }
+
+  .map-pending-copy :global(svg) {
+    color: var(--accent);
+  }
+
+  .map-pending-copy p {
+    font-family: var(--font-display);
+    font-size: var(--step-0);
+    color: var(--ink);
+  }
+
+  /* --- form --- */
+  .form-section {
+    display: grid;
+    gap: clamp(2rem, 4vw, 4rem);
+    align-items: start;
+  }
+
+  .form-intro h2 {
+    font-size: var(--step-3);
+    max-width: 14ch;
+  }
+
+  .form-intro p {
+    margin: 1.1rem 0 1.8rem;
+    color: var(--ink-soft);
+    max-width: 40ch;
+  }
+
+  .form {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .field-row {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  label {
+    font-family: var(--font-display);
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  input[type='text'],
+  input[type='email'],
+  input[type='tel'],
+  select,
+  textarea {
+    width: 100%;
+    padding: 0.8rem 0.9rem;
+    background: var(--paper);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    color: var(--ink);
+    font-size: 1rem;
+    transition:
+      border-color 0.2s var(--ease),
+      box-shadow 0.2s var(--ease);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 7rem;
+    font-family: var(--font-body);
+  }
+
+  input:hover,
+  select:hover,
+  textarea:hover {
+    border-color: var(--ink-soft);
+  }
+
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+
+  input[aria-invalid='true'],
+  select[aria-invalid='true'],
+  textarea[aria-invalid='true'] {
+    border-color: var(--accent);
+  }
+
+  .hint {
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+  }
+
+  .err {
+    font-size: 0.85rem;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .field-check {
+    display: flex;
+    gap: 0.7rem;
+    align-items: start;
+    margin-top: 0.25rem;
+  }
+
+  .field-check input {
+    width: 1.15rem;
+    height: 1.15rem;
+    margin-top: 0.2rem;
+    flex: none;
+    accent-color: var(--accent);
+  }
+
+  .field-check label {
+    font-weight: 400;
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+
+  .form-submit {
+    justify-self: start;
+    margin-top: 0.5rem;
+  }
+
+  .form-submit[aria-busy='true'] {
+    opacity: 0.75;
+    pointer-events: none;
+  }
+
+  .spinner {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    border: 2px solid color-mix(in srgb, var(--on-accent) 35%, transparent);
+    border-top-color: var(--on-accent);
+    animation: spin 0.7s linear infinite;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spinner {
+      animation-duration: 2s;
+    }
+  }
+
+  .form-status {
+    padding: 0.9rem 1rem;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--line-strong);
+    background: var(--paper);
+    font-size: 0.95rem;
+    color: var(--ink);
+    line-height: 1.55;
+  }
+
+  .form-status[data-tone='ok'] {
+    border-color: var(--accent);
+  }
+
+  @media (min-width: 620px) {
+    .field-row {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 940px) {
+    .form-section {
+      grid-template-columns: 0.8fr 1.2fr;
+    }
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-form]');
+  if (form) {
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const spinner = form.querySelector<HTMLElement>('[data-spinner]')!;
+    const label = form.querySelector<HTMLElement>('[data-label]')!;
+    const endpoint = form.dataset.endpoint ?? '';
+
+    const showError = (name: string, message: string) => {
+      const field = form.querySelector<HTMLElement>(`[name="${name}"]`);
+      const box = form.querySelector<HTMLElement>(`[data-err-for="${name}"]`);
+      field?.setAttribute('aria-invalid', 'true');
+      if (box) {
+        box.textContent = message;
+        box.hidden = false;
+      }
+    };
+
+    const clearErrors = () => {
+      form.querySelectorAll('[data-err-for]').forEach((b) => {
+        (b as HTMLElement).hidden = true;
+      });
+      form.querySelectorAll('[aria-invalid]').forEach((f) => f.removeAttribute('aria-invalid'));
+    };
+
+    const setStatus = (message: string, tone: 'ok' | 'info') => {
+      status.textContent = message;
+      status.dataset.tone = tone;
+      status.hidden = false;
+    };
+
+    const setBusy = (busy: boolean) => {
+      submit.setAttribute('aria-busy', String(busy));
+      spinner.hidden = !busy;
+      label.textContent = busy ? 'Sending' : 'Send enquiry';
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      clearErrors();
+      status.hidden = true;
+
+      const data = new FormData(form);
+      const name = String(data.get('name') ?? '').trim();
+      const email = String(data.get('email') ?? '').trim();
+      let valid = true;
+
+      if (!name) {
+        showError('name', 'Please tell us your name.');
+        valid = false;
+      }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        showError('email', 'Please enter an email address we can reply to.');
+        valid = false;
+      }
+      if (!data.get('consent')) {
+        showError('consent', 'Please confirm we can contact you about this enquiry.');
+        valid = false;
+      }
+
+      if (!valid) {
+        form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+        return;
+      }
+
+      // No handler wired yet. Say so plainly rather than pretending it sent.
+      if (!endpoint) {
+        setStatus(
+          'Online enquiries are not switched on yet. Call the studio or email us and we will get you booked straight away.',
+          'info'
+        );
+        return;
+      }
+
+      setBusy(true);
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          body: data,
+          headers: { Accept: 'application/json' },
+        });
+        if (!response.ok) throw new Error(String(response.status));
+        form.reset();
+        setStatus('Thank you. We will come back to you within one business day.', 'ok');
+      } catch {
+        setStatus(
+          'Something went wrong sending that. Please call the studio or email us and we will sort it out.',
+          'info'
+        );
+      } finally {
+        setBusy(false);
+      }
+    });
+  }
+</script>

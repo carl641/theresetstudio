@@ -1,0 +1,464 @@
+---
+import { Icon } from 'astro-icon/components';
+import Logo from './Logo.astro';
+import { nav, site, cta } from '../data/site';
+import { byCategory, categories, displayName } from '../data/services';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+
+const recovery = byCategory('recovery');
+const chiropractic = byCategory('chiropractic');
+---
+
+<header class="header">
+  <div class="header-inner shell">
+    <a href="/" class="header-logo" aria-label={`${site.name}, home`}>
+      <Logo />
+    </a>
+
+    <nav class="desk-nav" aria-label="Primary">
+      <ul class="desk-list">
+        {
+          nav.map((item) =>
+            item.href === '/services/' ? (
+              <li class="has-menu">
+                <a
+                  href={item.href}
+                  class:list={['desk-link', { current: isActive(item.href) }]}
+                  aria-current={isActive(item.href) ? 'page' : undefined}
+                >
+                  {item.label}
+                </a>
+                <div class="mega" role="group" aria-label="Services">
+                  <div class="mega-inner">
+                    <div class="mega-col">
+                      <p class="mega-head">{categories.recovery.label}</p>
+                      <ul>
+                        {recovery.map((s) => (
+                          <li>
+                            <a href={`/services/${s.slug}/`}>{displayName(s)}</a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div class="mega-col">
+                      <p class="mega-head">
+                        {categories.chiropractic.label}
+                        <span class="mega-provider">by {categories.chiropractic.providedBy}</span>
+                      </p>
+                      <ul>
+                        {chiropractic.map((s) => (
+                          <li>
+                            <a href={`/services/${s.slug}/`}>{displayName(s)}</a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div class="mega-aside">
+                      <p class="mega-aside-text">
+                        Not sure where to begin? Contrast therapy is where almost everyone starts.
+                      </p>
+                      <a href="/services/" class="link">
+                        All services
+                        <Icon name="ph:arrow-right" size={16} />
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            ) : (
+              <li>
+                <a
+                  href={item.href}
+                  class:list={['desk-link', { current: isActive(item.href) }]}
+                  aria-current={isActive(item.href) ? 'page' : undefined}
+                >
+                  {item.label}
+                </a>
+              </li>
+            )
+          )
+        }
+      </ul>
+    </nav>
+
+    <div class="header-end">
+      <button
+        class="theme-btn"
+        type="button"
+        data-theme-toggle
+        aria-label="Switch between light and dark appearance"
+      >
+        <Icon name="ph:sun" size={18} class="icon-light" />
+        <Icon name="ph:moon-stars" size={18} class="icon-dark" />
+      </button>
+      <a href={site.bookingUrl} class="btn btn-sm header-cta">{cta.book}</a>
+      <button
+        class="menu-btn"
+        type="button"
+        data-menu-open
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <Icon name="ph:list" size={22} />
+        <span class="visually-hidden">Open menu</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile navigation. Full screen, single column, no asymmetry retained. -->
+<div class="sheet" id="mobile-menu" data-menu hidden>
+  <div class="sheet-top shell">
+    <Logo />
+    <button class="menu-btn" type="button" data-menu-close aria-label="Close menu">
+      <Icon name="ph:x" size={22} />
+    </button>
+  </div>
+  <nav class="sheet-nav shell" aria-label="Primary, mobile">
+    <ul>
+      {
+        nav.map((item) => (
+          <li>
+            <a href={item.href} class:list={[{ current: isActive(item.href) }]}>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <a href={site.bookingUrl} class="btn sheet-cta">{cta.book}</a>
+    <p class="sheet-note">
+      Chiropractic care provided by {site.clinicalEntity}
+    </p>
+  </nav>
+</div>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter: blur(14px) saturate(160%);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s var(--ease);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .header {
+      background: var(--paper);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+  }
+
+  :global(body.is-scrolled) .header {
+    border-bottom-color: var(--line);
+  }
+
+  .header-inner {
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .header-logo {
+    text-decoration: none;
+    color: var(--ink);
+    flex: none;
+  }
+
+  /* --- desktop nav --- */
+  .desk-nav {
+    display: none;
+  }
+
+  .desk-list {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.9rem, 1.8vw, 1.9rem);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .desk-link {
+    font-family: var(--font-display);
+    font-size: 0.94rem;
+    font-weight: 450;
+    color: var(--ink-soft);
+    text-decoration: none;
+    white-space: nowrap;
+    padding: 0.4rem 0;
+    transition: color 0.25s var(--ease);
+  }
+
+  .desk-link:hover,
+  .desk-link.current {
+    color: var(--ink);
+  }
+
+  .desk-link.current {
+    box-shadow: inset 0 -1px 0 var(--accent);
+  }
+
+  /* --- mega menu --- */
+  .has-menu {
+    position: static;
+  }
+
+  .mega {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    background: var(--paper);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition:
+      opacity 0.25s var(--ease),
+      transform 0.25s var(--ease),
+      visibility 0.25s;
+  }
+
+  .has-menu:hover .mega,
+  .has-menu:focus-within .mega {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  .mega-inner {
+    max-width: var(--shell);
+    margin-inline: auto;
+    padding: 2.25rem var(--gutter) 2.5rem;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr 0.85fr;
+    gap: clamp(1.5rem, 4vw, 4rem);
+  }
+
+  .mega-head {
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink);
+    margin-bottom: 1rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .mega-provider {
+    display: block;
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    margin-top: 0.35rem;
+  }
+
+  .mega-col ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    columns: 1;
+  }
+
+  .mega-col li + li {
+    margin-top: 0.15rem;
+  }
+
+  .mega-col a {
+    display: block;
+    padding: 0.34rem 0;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+    text-decoration: none;
+    transition:
+      color 0.2s var(--ease),
+      transform 0.2s var(--ease);
+  }
+
+  .mega-col a:hover {
+    color: var(--accent);
+    transform: translateX(3px);
+  }
+
+  .mega-aside {
+    border-left: 1px solid var(--line);
+    padding-left: clamp(1rem, 2vw, 2rem);
+  }
+
+  .mega-aside-text {
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+    margin-bottom: 1.1rem;
+    max-width: 26ch;
+  }
+
+  /* --- right side --- */
+  .header-end {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: none;
+  }
+
+  .theme-btn,
+  .menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--r-pill);
+    color: var(--ink-soft);
+    transition:
+      color 0.2s var(--ease),
+      background-color 0.2s var(--ease);
+  }
+
+  .theme-btn:hover,
+  .menu-btn:hover {
+    color: var(--ink);
+    background: var(--paper-2);
+  }
+
+  .theme-btn :global(.icon-dark) {
+    display: none;
+  }
+
+  :global(:root[data-theme='dark']) .theme-btn :global(.icon-light) {
+    display: none;
+  }
+
+  :global(:root[data-theme='dark']) .theme-btn :global(.icon-dark) {
+    display: block;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .theme-btn :global(.icon-light) {
+      display: none;
+    }
+    :global(:root:not([data-theme='light'])) .theme-btn :global(.icon-dark) {
+      display: block;
+    }
+  }
+
+  .header-cta {
+    display: none;
+  }
+
+  /* --- mobile sheet --- */
+  .sheet {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-menu);
+    background: var(--paper);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .sheet[hidden] {
+    display: none;
+  }
+
+  .sheet-top {
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: none;
+  }
+
+  .sheet-nav {
+    padding-top: 1.5rem;
+    padding-bottom: 3rem;
+  }
+
+  .sheet-nav ul {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 2rem;
+  }
+
+  .sheet-nav li {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .sheet-nav li a {
+    display: block;
+    padding: 1.05rem 0;
+    font-family: var(--font-display);
+    font-size: var(--step-2);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .sheet-nav li a.current {
+    color: var(--accent);
+  }
+
+  .sheet-cta {
+    width: 100%;
+  }
+
+  .sheet-note {
+    margin-top: 1.5rem;
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+
+  @media (min-width: 1060px) {
+    .desk-nav {
+      display: block;
+    }
+    .menu-btn {
+      display: none;
+    }
+    .header-cta {
+      display: inline-flex;
+      margin-left: 0.35rem;
+    }
+  }
+</style>
+
+<script>
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+  const closeBtn = document.querySelector<HTMLButtonElement>('[data-menu-close]');
+  const sheet = document.querySelector<HTMLElement>('[data-menu]');
+
+  const setMenu = (open: boolean) => {
+    if (!sheet || !openBtn) return;
+    sheet.hidden = !open;
+    openBtn.setAttribute('aria-expanded', String(open));
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+    if (open) sheet.querySelector<HTMLAnchorElement>('a')?.focus();
+    else openBtn.focus();
+  };
+
+  openBtn?.addEventListener('click', () => setMenu(true));
+  closeBtn?.addEventListener('click', () => setMenu(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && sheet && !sheet.hidden) setMenu(false);
+  });
+
+  // Header hairline appears once the page has moved. IntersectionObserver on a
+  // sentinel rather than a scroll listener.
+  const sentinel = document.createElement('div');
+  sentinel.style.cssText = 'position:absolute;top:0;height:1px;width:1px;';
+  document.body.prepend(sentinel);
+  new IntersectionObserver(
+    ([entry]) => document.body.classList.toggle('is-scrolled', !entry.isIntersecting),
+    { threshold: 0 }
+  ).observe(sentinel);
+</script>

@@ -1,0 +1,18 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# editors and OS
+.DS_Store
+.vscode/
+.idea/
+
+# env
+.env
+.env.production
+
+# local screenshot output from scripts/shots.mjs
+/shots/

@@ -1,0 +1,326 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Reveal from '../../components/Reveal.astro';
+import { getCollection } from 'astro:content';
+
+const posts = (await getCollection('education', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const [lead, ...rest] = posts;
+const topics = [...new Set(posts.map((p) => p.data.topic))].sort();
+
+const fmt = (d: Date) =>
+  d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+---
+
+<Base
+  title="Education"
+  description="Articles on nervous system health, cold therapy, infrared sauna, sleep, lymphatic health, women's wellness and recovery from The Reset Studio."
+>
+  <PageHero
+    kicker="Education"
+    title="The reasoning behind what we do."
+    lede="Written for people who want to know why a protocol looks the way it does, including where the evidence is strong and where it is mostly enthusiasm."
+  />
+
+  {
+    posts.length === 0 ? (
+      <section class="section">
+        <div class="shell">
+          <div class="empty">
+            <h2>Articles are on the way.</h2>
+            <p>
+              The first pieces are being written now. In the meantime, the first visit page answers
+              most of what people want to know before booking.
+            </p>
+            <a href="/first-visit/" class="btn btn-ghost">
+              What to expect
+            </a>
+          </div>
+        </div>
+      </section>
+    ) : (
+      <>
+        <section class="section-tight">
+          <div class="shell">
+            <Reveal class="filters">
+              <p class="filters-label" id="topic-label">
+                Filter by topic
+              </p>
+              <div class="filter-row" role="group" aria-labelledby="topic-label">
+                <button type="button" class="chip is-on" data-topic="all" aria-pressed="true">
+                  Everything
+                </button>
+                {topics.map((t) => (
+                  <button type="button" class="chip" data-topic={t} aria-pressed="false">
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </Reveal>
+
+            <Reveal class="lead-post" data-topic={lead.data.topic} delay={70}>
+              <a href={`/education/${lead.id}/`}>
+                <div class="media lead-media">
+                  <img
+                    src={lead.data.image ?? '/media/field-paper.webp'}
+                    alt=""
+                    loading="eager"
+                    decoding="async"
+                    width="1600"
+                    height="1000"
+                  />
+                </div>
+                <div class="lead-copy">
+                  <p class="post-meta">
+                    {lead.data.topic} <span class="dot">·</span> {fmt(lead.data.date)}{' '}
+                    <span class="dot">·</span> {lead.data.readingTime}
+                  </p>
+                  <h2>{lead.data.title}</h2>
+                  <p class="lead-excerpt">{lead.data.description}</p>
+                </div>
+              </a>
+            </Reveal>
+
+            <ul class="post-list" data-list>
+              {rest.map((p, i) => (
+                <Reveal as="li" class="post" data-topic={p.data.topic} delay={Math.min(i * 60, 180)}>
+                  <a href={`/education/${p.id}/`}>
+                    <p class="post-meta">
+                      {p.data.topic} <span class="dot">·</span> {fmt(p.data.date)}
+                    </p>
+                    <h3>{p.data.title}</h3>
+                    <p class="post-excerpt">{p.data.description}</p>
+                    <p class="post-time">{p.data.readingTime}</p>
+                  </a>
+                </Reveal>
+              ))}
+            </ul>
+
+            <p class="no-results" data-empty hidden>
+              Nothing published under that topic yet. Try another, or read everything.
+            </p>
+          </div>
+        </section>
+      </>
+    )
+  }
+
+  <CtaBand
+    heading="Reading about it is not the same as doing it."
+    body="Every article here describes something you can book this week. Start with contrast therapy if you are not sure where to begin."
+    secondary={{ label: 'View services', href: '/services/' }}
+  />
+</Base>
+
+<style>
+  /* --- filters --- */
+  .filters {
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+  }
+
+  .filters-label {
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 0.9rem;
+  }
+
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .chip {
+    font-family: var(--font-display);
+    font-size: 0.87rem;
+    padding: 0.45rem 0.95rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r-pill);
+    color: var(--ink-soft);
+    transition:
+      color 0.2s var(--ease),
+      border-color 0.2s var(--ease),
+      background-color 0.2s var(--ease);
+  }
+
+  .chip:hover {
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+
+  .chip.is-on {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+
+  /* --- lead --- */
+  .lead-post a {
+    display: grid;
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+    text-decoration: none;
+    color: inherit;
+    align-items: center;
+  }
+
+  .lead-media {
+    aspect-ratio: 16 / 10;
+  }
+
+  .lead-media img {
+    transition: transform 0.7s var(--ease);
+  }
+
+  .lead-post a:hover .lead-media img {
+    transform: scale(1.03);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lead-post a:hover .lead-media img {
+      transform: none;
+    }
+  }
+
+  .lead-post h2 {
+    margin-top: 0.7rem;
+    font-size: var(--step-3);
+    max-width: 20ch;
+  }
+
+  .lead-post a:hover h2,
+  .post a:hover h3 {
+    color: var(--accent);
+  }
+
+  .lead-excerpt {
+    margin-top: 0.9rem;
+    color: var(--ink-soft);
+    max-width: 48ch;
+  }
+
+  @media (min-width: 860px) {
+    .lead-post a {
+      grid-template-columns: 1.1fr 0.9fr;
+    }
+  }
+
+  /* --- list --- */
+  .post-meta {
+    font-family: var(--font-display);
+    font-size: 0.76rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .dot {
+    opacity: 0.5;
+    padding-inline: 0.1rem;
+  }
+
+  .post-list {
+    list-style: none;
+    padding: 0;
+    margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+    display: grid;
+    gap: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .post a {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    height: 100%;
+    padding-top: 1.4rem;
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .post h3 {
+    margin-top: 0.6rem;
+    font-size: var(--step-1);
+    max-width: 22ch;
+  }
+
+  .post-excerpt {
+    margin-top: 0.65rem;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+    max-width: 44ch;
+  }
+
+  .post-time {
+    margin-top: 1rem;
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    color: var(--accent);
+  }
+
+  .post[hidden] {
+    display: none;
+  }
+
+  .no-results {
+    margin-top: 2.5rem;
+    color: var(--ink-soft);
+  }
+
+  @media (min-width: 720px) {
+    .post-list {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1080px) {
+    .post-list {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  /* --- empty --- */
+  .empty {
+    max-width: 46ch;
+  }
+
+  .empty p {
+    margin: 1.1rem 0 1.8rem;
+    color: var(--ink-soft);
+  }
+</style>
+
+<script>
+  // Topic filter. Hides cards in place rather than navigating, so the reader
+  // keeps their scroll position while narrowing down.
+  const chips = document.querySelectorAll<HTMLButtonElement>('.chip');
+  // The chips carry data-topic too, so exclude them or the filter hides its
+  // own controls on the first click.
+  const items = document.querySelectorAll<HTMLElement>('[data-topic]:not(.chip)');
+  const emptyMsg = document.querySelector<HTMLElement>('[data-empty]');
+
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const topic = chip.dataset.topic;
+
+      chips.forEach((c) => {
+        const on = c === chip;
+        c.classList.toggle('is-on', on);
+        c.setAttribute('aria-pressed', String(on));
+      });
+
+      let shown = 0;
+      items.forEach((item) => {
+        const match = topic === 'all' || item.dataset.topic === topic;
+        item.hidden = !match;
+        if (match) shown += 1;
+      });
+
+      if (emptyMsg) emptyMsg.hidden = shown > 0;
+    });
+  });
+</script>

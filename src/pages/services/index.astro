@@ -1,0 +1,291 @@
+---
+import { Icon } from 'astro-icon/components';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import ServiceCard from '../../components/ServiceCard.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Reveal from '../../components/Reveal.astro';
+import { byCategory, categories, services } from '../../data/services';
+import { site } from '../../data/site';
+
+const recovery = byCategory('recovery');
+const chiropractic = byCategory('chiropractic');
+
+/* Common ways people combine services in a single visit. This is the
+   alternative to a long undifferentiated list of everything on offer. */
+const pairings = [
+  {
+    name: 'The full reset',
+    detail: 'Contrast therapy, then compression, then twenty quiet minutes.',
+    duration: 'About 2 hours',
+    for: 'A first visit, or a reset after a heavy month.',
+  },
+  {
+    name: 'Train and recover',
+    detail: 'Chiropractic adjustment, NormaTec compression, red light.',
+    duration: 'About 75 minutes',
+    for: 'Training blocks and anyone managing load.',
+  },
+  {
+    name: 'The wind down',
+    detail: 'Infrared sauna, then Flowpresso, then home.',
+    duration: 'About 90 minutes',
+    for: 'Sleep, burnout and evenings that need to end differently.',
+  },
+];
+---
+
+<Base
+  title="Services"
+  description="Fourteen wellness, recovery and chiropractic services at The Reset Studio. Contrast therapy, infrared sauna, cold plunge, red light, lymphatic and pneumatic compression, sound therapy and clinical chiropractic care."
+>
+  <PageHero
+    title="Fourteen services. One coordinated plan."
+    lede="Everything here was chosen because there is evidence behind it and because it works better alongside the rest than it does alone. Phase one of the studio is open, and the space was built with room for what comes next."
+    facts={[
+      { label: 'Wellness and recovery', value: `${recovery.length} services` },
+      { label: 'Chiropractic care', value: `${chiropractic.length} services` },
+      { label: 'Provided by', value: site.clinicalEntity },
+    ]}
+  />
+
+  <!-- Recovery -->
+  <section class="section" id="wellness-and-recovery">
+    <div class="shell">
+      <Reveal class="cat-head">
+        <h2>{categories.recovery.label}</h2>
+        <p>{categories.recovery.blurb}</p>
+      </Reveal>
+
+      <div class="grid-services">
+        {
+          recovery.map((s, i) => (
+            <Reveal delay={(i % 3) * 70}>
+              <ServiceCard service={s} />
+            </Reveal>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Chiropractic, introduced with its own attribution band -->
+  <section class="chiro-intro" id="chiropractic-care">
+    <div class="shell chiro-intro-inner">
+      <Reveal>
+        <h2>{categories.chiropractic.label}</h2>
+        <p class="chiro-blurb">{categories.chiropractic.blurb}</p>
+      </Reveal>
+      <Reveal class="chiro-note" delay={90}>
+        <p>
+          Chiropractic services are provided by <strong>{site.clinicalEntity}</strong>, an
+          independent professional practice operating within The Reset Studio. You book through us,
+          you arrive once, and your clinical care and your recovery work are planned together.
+        </p>
+        <a href="/about/#dr-candy-ellis" class="link">
+          About {site.practitioner.name}
+          <Icon name="ph:arrow-right" size={16} />
+        </a>
+      </Reveal>
+    </div>
+  </section>
+
+  <section class="section-tight">
+    <div class="shell">
+      <div class="grid-services">
+        {
+          chiropractic.map((s, i) => (
+            <Reveal delay={(i % 3) * 70}>
+              <ServiceCard service={s} />
+            </Reveal>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- How people actually combine them -->
+  <section class="section band">
+    <div class="shell">
+      <Reveal>
+        <h2 class="pair-title">Most visits are more than one thing.</h2>
+        <p class="pair-sub">
+          Three combinations that come up constantly. Tell us what you are after and we will
+          sequence it properly.
+        </p>
+      </Reveal>
+
+      <ul class="pair-list">
+        {
+          pairings.map((p, i) => (
+            <Reveal as="li" class="pair" delay={i * 80}>
+              <h3>{p.name}</h3>
+              <p class="pair-detail">{p.detail}</p>
+              <div class="pair-meta">
+                <span>{p.duration}</span>
+                <span>{p.for}</span>
+              </div>
+            </Reveal>
+          ))
+        }
+      </ul>
+
+      <Reveal class="pair-foot" delay={140}>
+        <p>
+          {services.length} services today, and the studio was designed so that adding the next one
+          does not mean rebuilding anything.
+        </p>
+      </Reveal>
+    </div>
+  </section>
+
+  <CtaBand
+    heading="Not sure which one you need?"
+    body="Call the studio and describe the problem rather than the service. That conversation takes five minutes and saves you booking the wrong thing."
+    secondary={{ label: 'Read the FAQs', href: '/first-visit/#faqs' }}
+  />
+</Base>
+
+<style>
+  .cat-head {
+    margin-bottom: clamp(2rem, 4vw, 3rem);
+    max-width: 62ch;
+  }
+
+  .cat-head p {
+    margin-top: 1.1rem;
+    color: var(--ink-soft);
+  }
+
+  .grid-services {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(1rem, 2vw, 1.5rem);
+  }
+
+  @media (min-width: 620px) {
+    .grid-services {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .grid-services {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  /* --- chiropractic intro --- */
+  .chiro-intro {
+    background: var(--brand);
+    color: var(--on-brand);
+    padding-block: clamp(3rem, 6vw, 5rem);
+  }
+
+  .chiro-intro-inner {
+    display: grid;
+    gap: clamp(1.75rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+
+  .chiro-intro h2 {
+    color: var(--on-brand);
+    max-width: 14ch;
+  }
+
+  .chiro-blurb {
+    margin-top: 1.1rem;
+    color: var(--on-brand-soft);
+    max-width: 48ch;
+  }
+
+  .chiro-note p {
+    color: var(--on-brand-soft);
+    max-width: 54ch;
+    margin-bottom: 1.4rem;
+  }
+
+  .chiro-note strong {
+    color: var(--on-brand);
+  }
+
+  .chiro-note :global(.link) {
+    color: var(--on-brand);
+    background-image: linear-gradient(var(--on-brand), var(--on-brand));
+  }
+
+  @media (min-width: 900px) {
+    .chiro-intro-inner {
+      grid-template-columns: 1fr 1fr;
+    }
+    .chiro-note {
+      padding-top: 0.5rem;
+    }
+  }
+
+  /* --- pairings --- */
+  .pair-title {
+    max-width: 18ch;
+  }
+
+  .pair-sub {
+    margin-top: 1.1rem;
+    color: var(--ink-soft);
+    max-width: 52ch;
+  }
+
+  .pair-list {
+    list-style: none;
+    padding: 0;
+    margin: clamp(2.5rem, 5vw, 3.5rem) 0 0;
+    display: grid;
+    gap: clamp(1rem, 2vw, 1.5rem);
+  }
+
+  .pair {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    padding: clamp(1.4rem, 2.5vw, 2rem);
+  }
+
+  .pair h3 {
+    font-size: var(--step-1);
+  }
+
+  .pair-detail {
+    margin-top: 0.7rem;
+    color: var(--ink-soft);
+  }
+
+  .pair-meta {
+    margin-top: 1.3rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    display: grid;
+    gap: 0.3rem;
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+  }
+
+  .pair-meta span:first-child {
+    color: var(--accent);
+    letter-spacing: 0.04em;
+  }
+
+  .pair-foot {
+    margin-top: clamp(2rem, 4vw, 3rem);
+  }
+
+  .pair-foot p {
+    color: var(--ink-soft);
+    max-width: 56ch;
+  }
+
+  @media (min-width: 860px) {
+    .pair-list {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>
