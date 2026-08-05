@@ -93,7 +93,7 @@ const iconFor: Record<string, string> = {
           <a href={site.phoneHref}>{site.phone}</a>
           <a href={`mailto:${site.email}`}>{site.email}</a>
         </address>
-        <a href={url(site.bookingUrl)} class="btn btn-sm foot-cta">{cta.book}</a>
+        <a href={url(site.bookingUrl)} class="btn btn-sm foot-cta" data-blvd-book>{cta.book}</a>
       </div>
     </div>
 

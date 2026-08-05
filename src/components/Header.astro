@@ -94,7 +94,7 @@ const chiropractic = byCategory('chiropractic');
         <Icon name="ph:sun" size={18} class="icon-light" />
         <Icon name="ph:moon-stars" size={18} class="icon-dark" />
       </button>
-      <a href={url(site.bookingUrl)} class="btn btn-sm header-cta">{cta.book}</a>
+      <a href={url(site.bookingUrl)} class="btn btn-sm header-cta" data-blvd-book>{cta.book}</a>
       <button
         class="menu-btn"
         type="button"
@@ -129,7 +129,7 @@ const chiropractic = byCategory('chiropractic');
         ))
       }
     </ul>
-    <a href={url(site.bookingUrl)} class="btn sheet-cta">{cta.book}</a>
+    <a href={url(site.bookingUrl)} class="btn sheet-cta" data-blvd-book>{cta.book}</a>
     <p class="sheet-note">
       Chiropractic care provided by {site.clinicalEntity}
     </p>
@@ -449,8 +449,19 @@ const chiropractic = byCategory('chiropractic');
 
   openBtn?.addEventListener('click', () => setMenu(true));
   closeBtn?.addEventListener('click', () => setMenu(false));
+
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && sheet && !sheet.hidden) setMenu(false);
+  });
+
+  // Booking opens the Boulevard overlay on top of the page, so the sheet has to
+  // get out of the way and release the scroll lock. Focus is deliberately not
+  // restored to the menu button: the overlay claims it a moment later.
+  sheet?.addEventListener('click', (e) => {
+    if (!(e.target as HTMLElement).closest('[data-blvd-book]')) return;
+    sheet.hidden = true;
+    openBtn?.setAttribute('aria-expanded', 'false');
+    document.documentElement.style.overflow = '';
   });
 
   // Header hairline appears once the page has moved. IntersectionObserver on a

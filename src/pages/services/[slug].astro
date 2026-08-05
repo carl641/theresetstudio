@@ -74,7 +74,7 @@ const related = service.pairsWith.map((slug) => bySlug(slug)).filter(Boolean);
           </dl>
 
           <div class="svc-actions">
-            <a href={url(site.bookingUrl)} class="btn">{cta.book}</a>
+            <a href={url(site.bookingUrl)} class="btn" data-blvd-book>{cta.book}</a>
           </div>
         </Reveal>
 
