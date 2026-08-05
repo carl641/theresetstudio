@@ -82,7 +82,7 @@ const related = service.pairsWith.map((slug) => bySlug(slug)).filter(Boolean);
           <div class="media">
             <img
               src={url(service.media)}
-              alt=""
+              alt={service.mediaAlt ?? ''}
               width="1400"
               height="1000"
               fetchpriority="high"

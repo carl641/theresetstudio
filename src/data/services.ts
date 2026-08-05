@@ -32,7 +32,18 @@ export type Service = {
   bestFor: string[];
   /** Slugs of services that pair well in the same visit. */
   pairsWith: string[];
+  /**
+   * Card and detail-page image. Either a path under /public (the abstract
+   * light-field placeholders from scripts/generate-media.py) or an absolute
+   * CDN URL where real equipment photography exists. src/lib/url.ts passes
+   * absolute URLs through untouched.
+   */
   media: string;
+  /**
+   * Set only where `media` is a real photograph. Placeholder fields stay
+   * decorative and keep an empty alt.
+   */
+  mediaAlt?: string;
   /** Surfaces on the home page grid. Keep to four or five. */
   featured?: boolean;
 };
@@ -110,7 +121,8 @@ export const services: Service[] = [
     duration: '40 minutes',
     brandNote: 'Featuring Clearlight®',
     featured: true,
-    media: '/media/field-heat.webp',
+    media: 'https://5nuljfj866.ucarecd.net/f379b33b-6a37-4c28-b40d-f9af7bb0946f/-/preview/1000x545/',
+    mediaAlt: 'The studio’s private full-spectrum infrared sauna cabin.',
     intro: [
       'A traditional sauna heats the room and the room heats you. Infrared skips the middle step and warms tissue directly, which means a session at a far more comfortable air temperature still raises your core temperature meaningfully.',
       'The practical difference is time. Most people cannot sit in a 190 degree room for forty minutes. They can sit in ours, and the longer, steadier exposure is what makes the session feel restorative rather than endured.',
@@ -152,7 +164,8 @@ export const services: Service[] = [
       'A filtered, temperature-controlled plunge used in brief exposures. Coached breathing makes the difference between enduring cold and actually training your response to it.',
     duration: '20 minutes',
     featured: true,
-    media: '/media/field-cold.webp',
+    media: 'https://5nuljfj866.ucarecd.net/6d365fce-ed81-40df-bfda-88df6faf07e7/-/preview/1000x545/',
+    mediaAlt: 'The studio’s temperature-controlled cold plunge tub.',
     intro: [
       'Cold plunging has a reputation for machismo that we have no interest in. The useful part is not how long you last. It is the moment your body wants to panic and you practice staying with it.',
       'Sessions are short by design. Two to three minutes of exposure is where the research sits for most of the outcomes people come here for, and we would rather you do that consistently than do six minutes once and never return.',
@@ -194,7 +207,8 @@ export const services: Service[] = [
       'Full-body exposure to specific wavelengths of red and near-infrared light, studied for their effect on cellular energy production, skin and tissue recovery.',
     duration: '20 minutes',
     featured: true,
-    media: '/media/field-crimson.webp',
+    media: 'https://5nuljfj866.ucarecd.net/f8e63994-6626-4208-95d3-15519ea21e75/-/preview/1000x560/',
+    mediaAlt: 'The full-body red and near-infrared light therapy panel.',
     intro: [
       'Red light therapy, sometimes called photobiomodulation, delivers light at wavelengths that tissue absorbs rather than reflects. The research interest centres on mitochondria and the cellular energy they produce.',
       'It is one of the least dramatic things we offer. You stand in front of a panel, it is warm and bright, and twenty minutes later you leave. The effects are cumulative and show up over weeks of consistent sessions rather than in a single visit.',
@@ -237,7 +251,8 @@ export const services: Service[] = [
       'A three-in-one therapy that combines sequential compression, far infrared heat and deep pressure across the whole body. Most clients describe it as the deepest rest they have had in months.',
     duration: '45 minutes',
     brandNote: 'Featuring Flowpresso®',
-    media: '/media/field-sage.webp',
+    media: 'https://5nuljfj866.ucarecd.net/67725d9f-b797-4248-9344-69fa5f60d3e0/-/preview/722x482/',
+    mediaAlt: 'The Flowpresso compression garment laid out on the treatment table.',
     intro: [
       'Flowpresso wraps the body in a garment that applies gentle sequential compression, far infrared warmth and sustained deep pressure at the same time. The combination is aimed at the lymphatic system, which has no pump of its own and relies on movement and pressure to circulate.',
       'The deep pressure component is why people fall asleep in this one. Broad, even, sustained pressure across the body is a well-documented route into a parasympathetic state, which is the same principle behind a weighted blanket, applied with far more precision.',
@@ -280,7 +295,8 @@ export const services: Service[] = [
       'Pneumatic compression boots that use patterned pulsing to move fluid out of the limbs. The recovery tool professional athletes have used for years, available by the session.',
     duration: '30 minutes',
     brandNote: 'Featuring NormaTec®',
-    media: '/media/field-spruce.webp',
+    media: 'https://5nuljfj866.ucarecd.net/08dac7cb-e829-4175-a2dd-9988e8b5fdd5/-/preview/1000x562/',
+    mediaAlt: 'NormaTec pneumatic compression boots beside a recliner.',
     intro: [
       'NormaTec boots inflate in a patterned sequence from the feet upward, holding and releasing in a rhythm designed to move fluid toward the core rather than simply squeezing.',
       'This is the most straightforwardly practical service in the studio. If you have trained hard, stood all day, flown recently or spent a week in shoes you regret, thirty minutes in the boots does something you can feel immediately.',
@@ -323,7 +339,8 @@ export const services: Service[] = [
       'Music and low-frequency vibration delivered through the body rather than only through the ears, used to guide the nervous system into a slower, more restorative state.',
     duration: '30 minutes',
     brandNote: 'Featuring Zenthesia®',
-    media: '/media/field-slate.webp',
+    media: 'https://5nuljfj866.ucarecd.net/bcd3271c-1e98-48da-bf0f-fd775b18856e/-/preview/600x600/',
+    mediaAlt: 'The Zenthesia vibroacoustic sound therapy table.',
     intro: [
       'Vibroacoustic therapy transmits low-frequency sound through a table into the body. You hear the music, and you also feel it, which is a strange and quite specific sensation for about ninety seconds before it becomes deeply comfortable.',
       'The intent is entrainment. Slow, steady, predictable input gives an overstimulated nervous system something simple to follow, and it tends to follow it downward.',
@@ -365,7 +382,8 @@ export const services: Service[] = [
     summary:
       'Rhythmic light and audio delivered through a visor and headphones, using patterned frequency to guide brain states toward focus, calm or sleep depending on the programme.',
     duration: '25 minutes',
-    media: '/media/field-amber.webp',
+    media: 'https://5nuljfj866.ucarecd.net/12c5b317-050e-41aa-8955-2adc36acfff3/-/preview/700x454/',
+    mediaAlt: 'The neurological light therapy visor and headphones.',
     intro: [
       'This one surprises people. You wear a visor and headphones, and patterned light and sound are delivered at specific frequencies. With your eyes closed you see colour, shape and movement that is not on any screen.',
       'Different programmes target different states. There is one for focus, one for calm and one aimed at sleep. It is the closest thing in the studio to a guided experience without anyone talking you through it.',

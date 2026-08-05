@@ -6,7 +6,9 @@ These are ART DIRECTION PLACEHOLDERS. They are deliberately abstract rather
 than pretending to be photographs of a studio that has not been shot yet, and
 they carry the brand's own logic: each field maps to the temperature and mood
 of the service it sits beside. Replace them with real photography as it
-becomes available by dropping files into public/media/ under the same names.
+becomes available by dropping files into public/media/ under the same names,
+or by pointing a service's `media` at a CDN URL (see src/data/services.ts,
+where the equipment shots already do this).
 
 Run:  python3 scripts/generate-media.py
 Needs: pillow, numpy
