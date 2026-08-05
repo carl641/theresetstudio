@@ -32,8 +32,18 @@ export const site = {
   /* TODO: confirm the real inbox. */
   email: 'hello@theresetstudio.com',
 
-  /* TODO: point at the real booking system (Jane, Mindbody, Acuity, Square).
-     Every "Book a Visit" button on the site reads this one value. */
+  /* Boulevard self-booking. The id comes from Manage Business > Client
+     Experience > Self-booking overlay code. While it is set, every "Book a
+     Visit" button on the site opens the Boulevard overlay over the current
+     page instead of navigating away. Empty the string and the buttons quietly
+     fall back to `bookingUrl`. */
+  booking: {
+    businessId: '605d9300-a1cb-49d9-9c9c-6cc301f908da',
+  },
+
+  /* Where booking buttons point when the overlay cannot open: no JavaScript,
+     or the injector blocked by an extension. The contact page booking section
+     carries the phone number, so nobody hits a dead end. */
   bookingUrl: '/contact/#book',
 
   social: [

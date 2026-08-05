@@ -61,10 +61,10 @@ Everything below is a placeholder. The site is wired so each item is a one-line 
 | Studio address | `src/data/site.ts` → `address` | Leave the fields empty and the contact page and footer render a considered "announced soon" state. Fill them in and the address, a directions link and the map embed all appear. |
 | Phone number | `src/data/site.ts` → `phone`, `phoneHref` | Currently a 555 number, which is reserved for fiction. Must not go live. |
 | Email | `src/data/site.ts` → `email` | |
-| Booking link | `src/data/site.ts` → `bookingUrl` | Every "Book a Visit" button on the site reads this one value. Point it at Jane, Mindbody, Acuity, Square, or whatever you use. |
+| Boulevard business id | `src/data/site.ts` → `booking.businessId` | From Manage Business → Client Experience → Self-booking overlay code. Every "Book a Visit" control on the site opens the Boulevard overlay over the current page. Empty the string to switch the overlay off. |
 | Opening hours | `src/data/site.ts` → `hours` | A day with `open: null` renders as "By appointment". |
 | Social handles | `src/data/site.ts` → `social` | Delete a row to remove the icon. |
-| Enquiry form handler | `src/pages/contact.astro` → `FORM_ENDPOINT` | While empty, the form validates normally and then tells the visitor to call or email rather than silently dropping the message. Set it to a Netlify Forms / Formspree / Basin endpoint to switch it on. |
+| Booking fallback link | `src/data/site.ts` → `bookingUrl` | Where booking links point when the overlay cannot open, meaning no JavaScript or a blocked injector. Defaults to the booking section on the contact page, which carries the phone number. |
 | Membership pricing | `src/data/memberships.ts` | Set a tier's `price` to `null` to render "Pricing on request" instead of a number. |
 | Session durations | `src/data/services.ts` → `duration` | Typical lengths per modality. Confirm against your booking grid. |
 | Production domain | `astro.config.mjs` → `site` | Drives canonical URLs, Open Graph tags and `sitemap-index.xml`. Also update `public/robots.txt`. |
@@ -101,7 +101,7 @@ python3 scripts/generate-media.py
 
 **A new service.** Add an entry to the `services` array in `src/data/services.ts`. That single
 entry generates a detail page at `/services/<slug>/`, a card on the services index, an item in the
-navigation mega menu, a row in the footer, and an entry in the contact form's service picker. Set
+navigation mega menu, and a row in the footer. Set
 `featured: true` to surface it on the home page (keep the featured set to five, since the home
 grid is built for exactly that many cells).
 
@@ -169,9 +169,29 @@ Follows the visitor's system preference, with a manual toggle in the header that
 `localStorage` under `trs-theme`. The choice is applied before first paint so the theme never
 flashes. Clearing the key returns the site to following the system.
 
+### Booking
+
+Booking is the Boulevard self-booking overlay. The injector is loaded once, asynchronously, from
+`src/layouts/Base.astro`, and a single delegated click handler there opens the overlay for anything
+carrying `data-blvd-book`. That attribute is the only thing a new booking control needs.
+
+```html
+<a href={url(site.bookingUrl)} class="btn" data-blvd-book>Book a Visit</a>
+<button type="button" class="btn" data-blvd-book>Book a Visit</button>
+```
+
+Add `data-blvd-path="/cart/menu/Contrast Therapy"` to deep-link the overlay straight at one service
+or category. Boulevard generates those paths under Sharing Options in the business dashboard.
+
+The overlay is treated as something that can fail. Booking **links** keep a real `href`, so a
+blocked injector degrades to an ordinary navigation to `bookingUrl`. Booking **buttons** have
+nowhere to go, so they reveal the `[data-blvd-fallback]` note on the contact page instead of dying
+quietly, and they are hidden outright when JavaScript is off. Both paths land the visitor on the
+phone number rather than a dead end, and both are covered by `npm run test:smoke`.
+
 ### Accessibility
 
-Skip link, visible focus rings, labels above every form field with inline error text, keyboard
+Skip link, visible focus rings, keyboard
 accessible navigation including the services mega menu, `aria-pressed` on the article topic
 filter, and reduced-motion support throughout.
 
@@ -189,7 +209,7 @@ All three need the built site running (`npm run build && npm run preview`) in an
 
 ```bash
 npm run test:a11y    # axe-core, WCAG 2.1 A + AA, every main page in both themes
-npm run test:smoke   # article filter, theme toggle, form validation, both menus
+npm run test:smoke   # article filter, theme toggle, booking triggers, both menus
 npm run shots        # renders pages to PNG in ./shots for visual review
 ```
 

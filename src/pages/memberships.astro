@@ -52,7 +52,7 @@ const money = (n: number) => `$${n.toLocaleString('en-US')}`;
               ))}
             </ul>
 
-            <a href={url(site.bookingUrl)} class:list={['btn', 'tier-cta', { 'btn-ghost': !m.highlight }]}>
+            <a href={url(site.bookingUrl)} class:list={['btn', 'tier-cta', { 'btn-ghost': !m.highlight }]} data-blvd-book>
               {cta.book}
             </a>
           </Reveal>

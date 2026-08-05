@@ -26,7 +26,7 @@ const {
       <h2>{heading}</h2>
       <p>{body}</p>
       <div class="cta-actions">
-        <a href={url(site.bookingUrl)} class="btn btn-on-dark">{cta.book}</a>
+        <a href={url(site.bookingUrl)} class="btn btn-on-dark" data-blvd-book>{cta.book}</a>
         {secondary && <a href={url(secondary.href)} class="btn btn-ghost-on-dark">{secondary.label}</a>}
       </div>
     </Reveal>

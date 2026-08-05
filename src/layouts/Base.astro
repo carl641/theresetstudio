@@ -96,6 +96,22 @@ const graph = [business, ...schema];
       })();
     </script>
 
+    <script define:vars={{ blvdBusinessId: site.booking.businessId }}>
+      // Boulevard self-booking overlay. Loaded async so it never blocks paint;
+      // until it has initialised, booking buttons behave as ordinary links.
+      (() => {
+        if (!blvdBusinessId) return;
+        const injector = document.createElement('script');
+        const first = document.querySelector('script');
+        injector.src = 'https://static.joinboulevard.com/injector.min.js';
+        injector.async = true;
+        injector.onload = () => {
+          if (window.blvd) window.blvd.init({ businessId: blvdBusinessId });
+        };
+        first.parentNode.insertBefore(injector, first);
+      })();
+    </script>
+
     <noscript>
       <style>
         /* Reveals are opacity-0 until the observer switches them on. Without
@@ -103,6 +119,12 @@ const graph = [business, ...schema];
         [data-reveal] {
           opacity: 1 !important;
           transform: none !important;
+        }
+
+        /* Buttons that exist only to open the overlay cannot do anything
+           without JS. Links keep working, so only buttons are hidden. */
+        button[data-blvd-book] {
+          display: none !important;
         }
       </style>
     </noscript>
@@ -137,6 +159,36 @@ const graph = [business, ...schema];
         } catch (e) {
           /* ignore */
         }
+      });
+
+      // Booking. Every "Book a Visit" control on the site carries
+      // [data-blvd-book] and opens the Boulevard overlay in place. Anchors keep
+      // a real href so a blocked injector degrades to a normal navigation;
+      // buttons have nowhere to go, so they reveal [data-blvd-fallback] instead
+      // of failing silently. [data-blvd-path] deep-links a single service.
+      type Blvd = { openBookingWidget?: (options?: { urlParams: Record<string, string> }) => void };
+
+      document.addEventListener('click', (event) => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+          return;
+
+        const trigger = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-blvd-book]');
+        if (!trigger) return;
+
+        const blvd = (window as unknown as { blvd?: Blvd }).blvd;
+        if (typeof blvd?.openBookingWidget !== 'function') {
+          // Anchor: let the browser follow the fallback href.
+          if (trigger instanceof HTMLAnchorElement) return;
+          const fallback = document.querySelector<HTMLElement>('[data-blvd-fallback]');
+          if (fallback) fallback.hidden = false;
+          return;
+        }
+
+        event.preventDefault();
+        const path = trigger.dataset.blvdPath;
+        // Called on blvd itself, never unbound, in case the widget uses `this`.
+        if (path) blvd.openBookingWidget({ urlParams: { path, visitType: 'SELF_VISIT' } });
+        else blvd.openBookingWidget();
       });
 
       // Scroll reveals. IntersectionObserver only, never a scroll listener, and
