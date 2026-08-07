@@ -123,28 +123,35 @@ def make_field(
 
 
 # --------------------------------------------------------------------------
-# Palettes. Each field is tuned to the temperature of the service it serves.
+# Palettes. Each field is tuned to the temperature of the service it serves,
+# and every ramp is built from the logo's own colour world: an olive/sage axis
+# around hue 60-64 and a clay axis around hue 29, with the cream #EAE4D8 as
+# the common highlight. Nothing here should be more saturated than the logo.
+#
+# The one deliberate exception is COLD, which stays cool because the plunge is
+# the cold half of the brand's own hot/cold mechanic. It is held to a low
+# chroma so it still reads as part of the set.
 # --------------------------------------------------------------------------
 
-THERMAL = [(0.0, "#06110D"), (0.32, "#123329"), (0.58, "#4C4630"), (0.79, "#A94A24"), (1.0, "#EDA773")]
-HEAT = [(0.0, "#140A05"), (0.30, "#43200D"), (0.60, "#933C16"), (0.84, "#D3702F"), (1.0, "#F3BE8B")]
-COLD = [(0.0, "#05121A"), (0.31, "#113141"), (0.61, "#2D6875"), (0.84, "#82B4B6"), (1.0, "#DAE9E5")]
-CRIMSON = [(0.0, "#110509"), (0.33, "#3C0B18"), (0.62, "#7E1A2C"), (0.85, "#C0413F"), (1.0, "#F09378")]
-SAGE = [(0.0, "#0D1913"), (0.33, "#21382D"), (0.61, "#4C6B56"), (0.83, "#8DAC90"), (1.0, "#D8E1D1")]
-SPRUCE = [(0.0, "#040D0A"), (0.34, "#0E271F"), (0.63, "#1D4536"), (0.85, "#3D6C56"), (1.0, "#8BAC98")]
-SLATE = [(0.0, "#091013"), (0.33, "#1A2A30"), (0.61, "#385058"), (0.84, "#7A939A"), (1.0, "#CEDADC")]
-AMBER = [(0.0, "#0F0B04"), (0.32, "#31230B"), (0.61, "#6B4915"), (0.84, "#B4832E"), (1.0, "#EBCB8E")]
-STEAM = [(0.0, "#A8B8A6"), (0.28, "#C2CEBC"), (0.58, "#D8E0D2"), (0.83, "#EAEEE4"), (1.0, "#F5F7F1")]
-PAPER = [(0.0, "#BCC9B6"), (0.34, "#D2DACB"), (0.66, "#E2E8DA"), (1.0, "#F2F4EE")]
+THERMAL = [(0.0, "#15160F"), (0.32, "#2E3025"), (0.58, "#5C5B48"), (0.79, "#A98363"), (1.0, "#E4C7A8")]
+HEAT = [(0.0, "#150E07"), (0.30, "#3E2A18"), (0.60, "#7E5533"), (0.84, "#BE8E5F"), (1.0, "#EBD1B2")]
+COLD = [(0.0, "#0B1013"), (0.31, "#1F2B30"), (0.61, "#465A5E"), (0.84, "#8A9C9B"), (1.0, "#DCE3DE")]
+CRIMSON = [(0.0, "#140A0A"), (0.33, "#3B1E1B"), (0.62, "#7A4438"), (0.85, "#B77A63"), (1.0, "#E8C3AB")]
+SAGE = [(0.0, "#12140D"), (0.33, "#2A2D21"), (0.61, "#585B48"), (0.83, "#9C9D8B"), (1.0, "#DDDCCB")]
+SPRUCE = [(0.0, "#0A0C07"), (0.34, "#1E2117"), (0.63, "#3D4231"), (0.85, "#6D7059"), (1.0, "#B0B199")]
+SLATE = [(0.0, "#0D0F10"), (0.33, "#242729"), (0.61, "#4B4F50"), (0.84, "#8B8E8A"), (1.0, "#D6D6CF")]
+AMBER = [(0.0, "#120D05"), (0.32, "#352611"), (0.61, "#6E5324"), (0.84, "#B2904E"), (1.0, "#E9D3A6")]
+STEAM = [(0.0, "#C9C3B2"), (0.28, "#DAD4C4"), (0.58, "#E7E1D4"), (0.83, "#F1ECE1"), (1.0, "#FAF8F3")]
+PAPER = [(0.0, "#D6CFBE"), (0.34, "#E4DDCD"), (0.66, "#EFE9DC"), (1.0, "#FAF8F3")]
 
 # Clinical-side fields. One tonal family so the chiropractic category reads as a
 # set, with enough separation that no two service cards share an image.
-FERN = [(0.0, "#061109"), (0.34, "#122B18"), (0.62, "#274E31"), (0.85, "#537A59"), (1.0, "#A3BFA4")]
-MOSS = [(0.0, "#0A0F07"), (0.33, "#1D2A15"), (0.62, "#3E5330"), (0.84, "#758C5E"), (1.0, "#C2CEAE")]
-BASALT = [(0.0, "#070C0C"), (0.34, "#172526"), (0.62, "#334647"), (0.85, "#6F8484"), (1.0, "#C3CFCE")]
-PINE = [(0.0, "#030B09"), (0.36, "#0B211B"), (0.66, "#1A3C31"), (0.87, "#376252"), (1.0, "#7FA292")]
-STONE = [(0.0, "#0C0F0C"), (0.33, "#212722"), (0.62, "#454E45"), (0.84, "#7E877C"), (1.0, "#CBD0C6")]
-THICKET = [(0.0, "#050F0C"), (0.34, "#0F2A22"), (0.63, "#22503F"), (0.85, "#4C7C64"), (1.0, "#9CBCA8")]
+FERN = [(0.0, "#0A0E08"), (0.34, "#1F281A"), (0.62, "#405034"), (0.85, "#758562"), (1.0, "#BAC4A6")]
+MOSS = [(0.0, "#0C0E06"), (0.33, "#252815"), (0.62, "#4E5130"), (0.84, "#8A8A5F"), (1.0, "#CECBAB")]
+BASALT = [(0.0, "#0A0B0A"), (0.34, "#20221F"), (0.62, "#454744"), (0.85, "#82847D"), (1.0, "#CBCCC3")]
+PINE = [(0.0, "#07090A"), (0.36, "#181D1E"), (0.66, "#333B3A"), (0.87, "#5F6866"), (1.0, "#A0A9A3")]
+STONE = [(0.0, "#0E0E0B"), (0.33, "#262620"), (0.62, "#4E4E44"), (0.84, "#8A8A7D"), (1.0, "#D0CFC3")]
+THICKET = [(0.0, "#0A0C08"), (0.34, "#22261B"), (0.62, "#474D37"), (0.85, "#7E8465"), (1.0, "#C3C6AB")]
 
 if __name__ == "__main__":
     print("Generating brand fields into public/media/")

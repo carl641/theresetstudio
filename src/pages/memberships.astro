@@ -250,8 +250,12 @@ const money = (n: number) => `$${n.toLocaleString('en-US')}`;
     color: var(--accent);
   }
 
+  /* The other tiers mark their list in the accent. This one had to fall back to
+     plain cream because the old ember accent only cleared AA-large on a brand
+     surface. Clay clears AA outright (5.6:1), so the featured tier keeps the
+     same accent language as the rest of the grid. */
   .tier-lift .tier-list :global(svg) {
-    color: var(--on-brand);
+    color: var(--on-brand-accent);
   }
 
   .tier-cta {
