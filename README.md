@@ -58,6 +58,7 @@ Everything below is a placeholder. The site is wired so each item is a one-line 
 
 | What | Where | Notes |
 |---|---|---|
+| Logo file | `src/data/site.ts` → `logo` | Currently loaded from the Uploadcare CDN. Worth self-hosting before launch, since it is the one image in the header of every page: drop the file in `public/media/` and set `src` to `/media/<file>`. Set `srcDark` if the artwork needs a light-on-dark export for the footer and dark mode. |
 | Studio address | `src/data/site.ts` → `address` | Leave the fields empty and the contact page and footer render a considered "announced soon" state. Fill them in and the address, a directions link and the map embed all appear. |
 | Phone number | `src/data/site.ts` → `phone`, `phoneHref` | Currently a 555 number, which is reserved for fiction. Must not go live. |
 | Email | `src/data/site.ts` → `email` | |
@@ -157,8 +158,8 @@ Tokens live at the top of `src/styles/global.css`.
   of those two axes, so nothing on the page sits outside the logo's colour world. The hot/cold
   split is the brand's own mechanic, so clay carries heat, action and emphasis and nothing else.
 - **Exact logo values ship where they clear AA.** Cream is `--paper-3` and `--on-brand`; clay is
-  `--accent-quiet` in light and `--accent` in dark; sage is used verbatim in the mark itself
-  (`Logo.astro`, `public/favicon.svg`), where WCAG exempts logotypes from contrast. The warm grey
+  `--accent-quiet` in light and `--accent` in dark; sage is used verbatim in `public/favicon.svg`,
+  where WCAG exempts logotypes from contrast. The warm grey
   is the one that cannot ship verbatim as type: it reaches only 3.9:1 on a cream ground where body
   copy needs 4.5:1, so `--ink-soft` is the same hue two steps down at `#67685d`. Sage as *text* on
   a brand surface is 3.3:1, so `--on-brand-soft` is the lightened `#b6b7a5`.

@@ -1,39 +1,56 @@
 ---
 /*
- * Wordmark plus a minimal geometric mark: a disc divided at the waterline,
- * warm above and deep below. It stands in for the contrast loop and is
- * deliberately simple.
+ * The brand lockup, as supplied artwork. Both the asset and its dimensions
+ * come from `site.logo` so the whole site follows one edit there.
  *
- * The mark carries the three logo icon colours literally rather than through
- * tokens, and is identical in light and dark. That is the point of a mark: it
- * is one fixed object, not a themed surface. Clay on a light ground is under
- * the 3:1 graphics threshold, which is fine here - the mark is aria-hidden,
- * the wordmark beside it carries the name, and WCAG 1.4.11 exempts logotypes.
+ * The lockup is a fixed object, not a themed surface: it keeps its own colours
+ * on every ground rather than inheriting currentColor the way the old
+ * placeholder mark did. WCAG exempts logotypes from contrast requirements, so
+ * that holds even where the artwork sits quietly against the page.
  *
- * TODO: swap for the finished identity once brand design is complete. Only
- * this file and public/favicon.svg need to change.
+ * If a single export does not read on both the light and the dark grounds,
+ * set `site.logo.srcDark` and the dark ground swaps to it. Nothing here
+ * renders a second image unless that field is filled in.
  */
+import { site } from '../data/site';
+import { url } from '../lib/url';
+
 interface Props {
-  /** `full` shows the wordmark, `mark` shows the disc alone. */
-  variant?: 'full' | 'mark';
+  /**
+   * Pass an empty string when an ancestor already names the control, as the
+   * header link does. Otherwise the lockup names itself.
+   */
+  alt?: string;
   class?: string;
 }
-const { variant = 'full', class: className = '' } = Astro.props;
+const { alt = site.name, class: className = '' } = Astro.props;
+const { width, height } = site.logo;
+
+/* Through url() so a self-hosted asset still resolves on the project-page
+   subpath. A CDN URL is not root-relative, so the helper returns it untouched. */
+const src = url(site.logo.src);
+const srcDark = site.logo.srcDark ? url(site.logo.srcDark) : null;
 ---
 
-<span class={`logo ${className}`} data-variant={variant}>
-  <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-    <circle cx="16" cy="16" r="15" fill="#868776" />
-    <path d="M1.39 19.4A15 15 0 1 1 30.61 19.4Z" fill="#c9ad93" />
-    <circle cx="16" cy="16" r="14.35" fill="none" stroke="#868776" stroke-width="1.3" />
-    <path d="M1.39 19.4h29.22" stroke="#eae4d8" stroke-width="1.5" stroke-linecap="round" />
-  </svg>
+<span class={`logo ${className}`}>
+  <img
+    class:list={['logo-img', { 'logo-img-light': srcDark }]}
+    src={src}
+    width={width}
+    height={height}
+    alt={alt}
+    decoding="async"
+  />
   {
-    variant === 'full' && (
-      <span class="logo-word">
-        <span class="logo-the">The</span>
-        <span class="logo-name">Reset Studio</span>
-      </span>
+    srcDark && (
+      <img
+        class="logo-img logo-img-dark"
+        src={srcDark}
+        width={width}
+        height={height}
+        alt={alt}
+        decoding="async"
+      />
     )
   }
 </span>
@@ -42,41 +59,49 @@ const { variant = 'full', class: className = '' } = Astro.props;
   .logo {
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
-    color: currentColor;
     text-decoration: none;
   }
 
-  .logo-mark {
-    width: 1.75rem;
-    height: 1.75rem;
+  /* Sized by height so a recut export with a different aspect ratio still sits
+     on the header's baseline. The width/height attributes hold the box before
+     the image arrives, so nothing reflows around it. */
+  .logo-img {
+    height: 2.35rem;
+    width: auto;
     flex: none;
   }
 
-  .logo-word {
-    display: flex;
-    flex-direction: column;
-    line-height: 1;
+  /* Everything below is inert unless site.logo.srcDark is set: without it the
+     light image carries no .logo-img-light class and no rule here matches. */
+  .logo-img-dark {
+    display: none;
   }
 
-  .logo-the {
-    font-family: var(--font-display);
-    font-size: 0.6rem;
-    letter-spacing: 0.28em;
-    text-transform: uppercase;
-    /* Stays an opacity rather than a token so it tracks whichever colour the
-       lockup inherits: --ink in the header, --on-brand in the footer. 0.75 is
-       the floor that keeps it at AA against every surface the logo lands on;
-       the old 0.65 cleared it only because --ink used to be much darker. */
-    opacity: 0.75;
-    margin-bottom: 0.18em;
+  /* The footer ground is dark in both themes, so it swaps regardless of the
+     visitor's choice. */
+  :global(.footer) .logo-img-light {
+    display: none;
   }
 
-  .logo-name {
-    font-family: var(--font-display);
-    font-size: 1.06rem;
-    font-weight: 500;
-    letter-spacing: -0.012em;
-    white-space: nowrap;
+  :global(.footer) .logo-img-dark {
+    display: block;
+  }
+
+  :global(:root[data-theme='dark']) .logo-img-light {
+    display: none;
+  }
+
+  :global(:root[data-theme='dark']) .logo-img-dark {
+    display: block;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .logo-img-light {
+      display: none;
+    }
+
+    :global(:root:not([data-theme='light'])) .logo-img-dark {
+      display: block;
+    }
   }
 </style>

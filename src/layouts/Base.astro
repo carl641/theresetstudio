@@ -55,6 +55,12 @@ if (hasAddress) {
 }
 
 const graph = [business, ...schema];
+
+/* The logo is in the header of every page, so warming its origin is worth a
+   line. Resolves to null once the asset is self-hosted, and the tag drops. No
+   crossorigin: a plain <img> is fetched without CORS, and a credentialled
+   preconnect would open a connection it cannot then use. */
+const logoOrigin = /^https?:\/\//.test(site.logo.src) ? new URL(site.logo.src).origin : null;
 ---
 
 <!doctype html>
@@ -79,6 +85,8 @@ const graph = [business, ...schema];
     <meta property="og:url" content={canonical.toString()} />
     <meta property="og:image" content={ogImage.toString()} />
     <meta name="twitter:card" content="summary_large_image" />
+
+    {logoOrigin && <link rel="preconnect" href={logoOrigin} />}
 
     <link rel="preload" as="image" href={url('/media/field-thermal.webp')} fetchpriority="high" />
 

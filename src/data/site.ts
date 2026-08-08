@@ -32,6 +32,30 @@ export const site = {
   /* TODO: confirm the real inbox. */
   email: 'hello@theresetstudio.com',
 
+  /* Brand logo: the horizontal lockup, icon plus wordmark.
+
+     The lockup lands on three different grounds - the light header, the dark
+     header in dark mode, and the footer, which is dark in both themes - so if
+     a single fixed-colour export only reads on one of them, put a
+     light-on-dark export in `srcDark` and it is used wherever the ground is
+     dark. Leave it null and `src` is used everywhere.
+
+     Either field takes a CDN URL or a root-relative path under public/, which
+     is run through src/lib/url.ts so it survives the project-page subpath.
+     Self-hosting is worth doing before launch: this is the one image in the
+     header of every page, so a slow third party shows as an empty header. Drop
+     the file in public/media/ and set `src` to '/media/<file>'.
+
+     `width`/`height` are the intrinsic pixels of the asset, used only for the
+     aspect ratio that reserves space before it loads. Update them if the
+     export is recut. */
+  logo: {
+    src: 'https://5nuljfj866.ucarecd.net/31da75a7-ceb7-4632-aeb1-d5e4cc8e4084/-/preview/1000x274/',
+    srcDark: null as string | null,
+    width: 1000,
+    height: 274,
+  },
+
   /* Boulevard self-booking. The id comes from Manage Business > Client
      Experience > Self-booking overlay code. While it is set, every "Book a
      Visit" button on the site opens the Boulevard overlay over the current
