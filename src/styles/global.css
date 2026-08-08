@@ -1,43 +1,65 @@
 /* ==========================================================================
    The Reset Studio - design tokens and base styles
    --------------------------------------------------------------------------
-   Palette family: Forest. Deep spruce field + sage paper + a single ember
-   accent. The hot/cold split is the brand's own mechanic (contrast therapy),
-   so the accent is used for heat, action and emphasis and nothing else.
+   Palette family: taken from the logo. Three identity colours carry it:
+
+     #eae4d8  cream    icon + wordmark ground
+     #868776  sage     icon + text
+     #c9ad93  clay     icon
+     #707067  warm grey, text
+
+   Reduced to hues, the identity is a warm neutral built on two axes: an
+   olive/sage axis around hue 60-64 (cream, sage, warm grey) and a clay axis
+   around hue 29. Every token below is a step on one of those two axes, so
+   nothing on the page sits outside the logo's own colour world.
+
+   The hot/cold split is the brand's own mechanic (contrast therapy), so clay
+   carries heat, action and emphasis and nothing else.
 
    Shape rule (applied everywhere, no exceptions):
      buttons + chips  -> --r-pill
      cards + media    -> --r-md
      inputs           -> --r-sm
 
-   All colour pairings below were checked against WCAG AA. Ember on a dark
-   spruce surface only clears AA-large, so it is reserved for headings and
-   marks there, never for body copy.
+   ON EXACT LOGO VALUES. Three of the four ship verbatim: cream is --paper-3
+   and --on-brand, clay is --accent-quiet in light and --accent in dark. The
+   warm grey #707067 does not, because it only reaches 3.9:1 on a cream ground
+   and body copy needs 4.5:1. --ink-soft is the same hue two steps down
+   (#67685d, 5.3:1 on paper, 4.8:1 on a band) and reads as the same colour.
+   Same reason for --on-brand-soft: sage itself is 3.3:1 on a brand surface, so
+   the text form of it is lightened to #b6b7a5 (5.9:1). Sage ships verbatim
+   wherever it is a mark rather than type - see Logo.astro.
+
+   All pairings below were checked against WCAG AA and clear it, including
+   clay on the dark brand bands, which the previous ember accent did not.
    ========================================================================== */
 
 :root {
   color-scheme: light dark;
 
   /* Light theme (default) */
-  --paper: #f0f2ec;
-  --paper-2: #e4e9de;
-  --paper-3: #d9e0d3;
-  --ink: #0f1e18;
-  --ink-soft: #4a5b52;
+  --paper: #faf8f3;
+  --paper-2: #f2ede3;
+  --paper-3: #eae4d8; /* logo cream, verbatim */
+  --ink: #2c2d25;
+  --ink-soft: #67685d;
 
   /* Brand SURFACES. Deliberately identical in light and dark: these are the
-     deep spruce bands, and they must never invert to a light fill. Text on
+     deep olive bands, and they must never invert to a light fill. Text on
      them always comes from --on-brand / --on-brand-soft. */
-  --brand: #1c3b30;
-  --brand-deep: #0f2820;
-  --accent: #a93e18;
-  --accent-quiet: #c9683f;
-  --on-accent: #f0f2ec;
-  --on-brand: #e4e9de;
-  --on-brand-soft: #a9c4b6;
-  --line: #cbd3c6;
-  --line-strong: #b3bfaa;
-  --shadow-tint: 26 46 38;
+  --brand: #36382e;
+  --brand-deep: #25271f;
+  --accent: #7f5b3e;
+  --accent-quiet: #c9ad93; /* logo clay, verbatim */
+  --on-accent: #faf8f3;
+  --on-brand: #eae4d8; /* logo cream, verbatim */
+  --on-brand-soft: #b6b7a5;
+  /* Clay clears AA on both brand surfaces (5.6:1 and 7.1:1), so unlike the
+     old ember it is safe for body copy there, not just headings. */
+  --on-brand-accent: #c9ad93;
+  --line: #e0d9ca;
+  --line-strong: #c6bfae;
+  --shadow-tint: 44 45 37;
 
   /* Type */
   --font-display: 'Outfit Variable', 'Outfit', ui-sans-serif, system-ui, sans-serif;
@@ -70,37 +92,42 @@
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Dark theme. The two axes invert but do not change hue: the olive axis
+   flips (cream becomes the type, deep olive becomes the ground) and clay
+   moves up to its logo value, where it reads as the accent directly. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --paper: #0c1713;
-    --paper-2: #132520;
-    --paper-3: #1b2f28;
-    --ink: #e9eee7;
-    --ink-soft: #a6b5ac;
-    --accent: #e8804f;
-    --accent-quiet: #c9683f;
-    --on-accent: #0c1713;
-    --on-brand: #e4e9de;
-    --on-brand-soft: #a9c4b6;
-    --line: #25352f;
-    --line-strong: #33463e;
+    --paper: #1a1b15;
+    --paper-2: #23241d;
+    --paper-3: #2d2f26;
+    --ink: #eae4d8; /* logo cream, verbatim */
+    --ink-soft: #b6b7a5;
+    --accent: #c9ad93; /* logo clay, verbatim */
+    --accent-quiet: #ab8b6c;
+    --on-accent: #1a1b15;
+    --on-brand: #eae4d8;
+    --on-brand-soft: #b6b7a5;
+    --on-brand-accent: #c9ad93;
+    --line: #2f3128;
+    --line-strong: #454839;
     --shadow-tint: 0 0 0;
   }
 }
 
 :root[data-theme='dark'] {
-  --paper: #0c1713;
-  --paper-2: #132520;
-  --paper-3: #1b2f28;
-  --ink: #e9eee7;
-  --ink-soft: #a6b5ac;
-  --accent: #e8804f;
-  --accent-quiet: #c9683f;
-  --on-accent: #0c1713;
-  --on-brand: #e4e9de;
-  --on-brand-soft: #a9c4b6;
-  --line: #25352f;
-  --line-strong: #33463e;
+  --paper: #1a1b15;
+  --paper-2: #23241d;
+  --paper-3: #2d2f26;
+  --ink: #eae4d8;
+  --ink-soft: #b6b7a5;
+  --accent: #c9ad93;
+  --accent-quiet: #ab8b6c;
+  --on-accent: #1a1b15;
+  --on-brand: #eae4d8;
+  --on-brand-soft: #b6b7a5;
+  --on-brand-accent: #c9ad93;
+  --line: #2f3128;
+  --line-strong: #454839;
   --shadow-tint: 0 0 0;
 }
 

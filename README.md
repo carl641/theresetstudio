@@ -151,12 +151,21 @@ scripts/
 
 Tokens live at the top of `src/styles/global.css`.
 
-- **Palette.** Deep spruce, sage paper, and a single ember accent. The hot/cold split is the
-  brand's own mechanic, so ember carries heat, action and emphasis and nothing else. Every
-  foreground and background pairing was checked against WCAG AA; ember on a dark spruce surface
-  only clears AA-large, so it is reserved for headings and marks there rather than body copy.
+- **Palette.** Derived from the logo. The identity is four colours - cream `#eae4d8`, sage
+  `#868776` and clay `#c9ad93` in the icon, plus warm grey `#707067` in the text - which reduce to
+  two hue axes: olive/sage around hue 60-64 and clay around hue 29. Every token is a step on one
+  of those two axes, so nothing on the page sits outside the logo's colour world. The hot/cold
+  split is the brand's own mechanic, so clay carries heat, action and emphasis and nothing else.
+- **Exact logo values ship where they clear AA.** Cream is `--paper-3` and `--on-brand`; clay is
+  `--accent-quiet` in light and `--accent` in dark; sage is used verbatim in the mark itself
+  (`Logo.astro`, `public/favicon.svg`), where WCAG exempts logotypes from contrast. The warm grey
+  is the one that cannot ship verbatim as type: it reaches only 3.9:1 on a cream ground where body
+  copy needs 4.5:1, so `--ink-soft` is the same hue two steps down at `#67685d`. Sage as *text* on
+  a brand surface is 3.3:1, so `--on-brand-soft` is the lightened `#b6b7a5`.
 - **Brand surfaces** (`--brand`, `--brand-deep`) hold their value in both light and dark mode.
-  They are surfaces, never text colours, and must not invert.
+  They are surfaces, never text colours, and must not invert. Clay clears AA on both of them
+  (5.6:1 and 7.1:1), so `--on-brand-accent` is safe for body copy there, not just for headings and
+  marks the way the previous ember accent was.
 - **Type.** Outfit for display, Karla for body, both self-hosted through Fontsource so no request
   ever leaves your domain for a font.
 - **Shape.** Buttons and chips are pill, cards and media are 16px, inputs are 10px. No exceptions.

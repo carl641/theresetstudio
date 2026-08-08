@@ -4,6 +4,12 @@
  * warm above and deep below. It stands in for the contrast loop and is
  * deliberately simple.
  *
+ * The mark carries the three logo icon colours literally rather than through
+ * tokens, and is identical in light and dark. That is the point of a mark: it
+ * is one fixed object, not a themed surface. Clay on a light ground is under
+ * the 3:1 graphics threshold, which is fine here - the mark is aria-hidden,
+ * the wordmark beside it carries the name, and WCAG 1.4.11 exempts logotypes.
+ *
  * TODO: swap for the finished identity once brand design is complete. Only
  * this file and public/favicon.svg need to change.
  */
@@ -17,9 +23,10 @@ const { variant = 'full', class: className = '' } = Astro.props;
 
 <span class={`logo ${className}`} data-variant={variant}>
   <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-    <circle cx="16" cy="16" r="15" fill="none" stroke="currentColor" stroke-width="1.25" />
-    <path d="M1.6 19.4a14.9 14.9 0 0 0 28.8 0Z" fill="currentColor" opacity="0.9" />
-    <path d="M1.6 19.4h28.8" stroke="currentColor" stroke-width="1.25" />
+    <circle cx="16" cy="16" r="15" fill="#868776" />
+    <path d="M1.39 19.4A15 15 0 1 1 30.61 19.4Z" fill="#c9ad93" />
+    <circle cx="16" cy="16" r="14.35" fill="none" stroke="#868776" stroke-width="1.3" />
+    <path d="M1.39 19.4h29.22" stroke="#eae4d8" stroke-width="1.5" stroke-linecap="round" />
   </svg>
   {
     variant === 'full' && (
@@ -57,7 +64,11 @@ const { variant = 'full', class: className = '' } = Astro.props;
     font-size: 0.6rem;
     letter-spacing: 0.28em;
     text-transform: uppercase;
-    opacity: 0.65;
+    /* Stays an opacity rather than a token so it tracks whichever colour the
+       lockup inherits: --ink in the header, --on-brand in the footer. 0.75 is
+       the floor that keeps it at AA against every surface the logo lands on;
+       the old 0.65 cleared it only because --ink used to be much darker. */
+    opacity: 0.75;
     margin-bottom: 0.18em;
   }
 
