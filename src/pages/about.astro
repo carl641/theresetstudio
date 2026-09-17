@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import CtaBand from '../components/CtaBand.astro';
 import Reveal from '../components/Reveal.astro';
-import { site } from '../data/site';
+import { site, cta } from '../data/site';
 import { url } from '../lib/url';
 
 const principles = [
@@ -183,6 +183,9 @@ const credentials = [
           </p>
         </div>
         <div class="prac-actions">
+          <a href={site.chiroBookingUrl} class="btn" target="_blank" rel="noopener">
+            {cta.bookChiro}
+          </a>
           <a href={url('/services/chiropractic-consultation/')} class="btn btn-ghost">
             Chiropractic consultation
           </a>

@@ -14,6 +14,12 @@ export function getStaticPaths() {
 const { service } = Astro.props;
 const category = categories[service.category];
 const related = service.pairsWith.map((slug) => bySlug(slug)).filter(Boolean);
+
+/* Chiropractic care is booked with Dr. Candy, LLC in the ChiroTouch patient
+   portal, not through Boulevard, so these pages get a different primary
+   action. The link is external and deliberately does not carry
+   [data-blvd-book], which would otherwise open the overlay instead. */
+const isChiro = service.category === 'chiropractic';
 ---
 
 <Base
@@ -27,8 +33,8 @@ const related = service.pairsWith.map((slug) => bySlug(slug)).filter(Boolean);
       description: service.summary,
       serviceType: category.label,
       provider: {
-        '@type': service.category === 'chiropractic' ? 'MedicalBusiness' : 'HealthAndBeautyBusiness',
-        name: service.category === 'chiropractic' ? site.clinicalEntity : site.name,
+        '@type': isChiro ? 'MedicalBusiness' : 'HealthAndBeautyBusiness',
+        name: isChiro ? site.clinicalEntity : site.name,
       },
       areaServed: site.name,
     },
@@ -74,7 +80,22 @@ const related = service.pairsWith.map((slug) => bySlug(slug)).filter(Boolean);
           </dl>
 
           <div class="svc-actions">
-            <a href={url(site.bookingUrl)} class="btn" data-blvd-book>{cta.book}</a>
+            {
+              isChiro ? (
+                <>
+                  <a href={site.chiroBookingUrl} class="btn" target="_blank" rel="noopener">
+                    {cta.bookChiro}
+                  </a>
+                  <p class="svc-actions-note">
+                    Opens the {site.clinicalEntity} patient portal in a new tab.
+                  </p>
+                </>
+              ) : (
+                <a href={url(site.bookingUrl)} class="btn" data-blvd-book>
+                  {cta.book}
+                </a>
+              )
+            }
           </div>
         </Reveal>
 
@@ -173,6 +194,7 @@ const related = service.pairsWith.map((slug) => bySlug(slug)).filter(Boolean);
     <CtaBand
       heading={`Book ${displayName(service).replace('®', '')}`}
       body="Tell us it is your first time and we will leave extra room in the appointment for a walkthrough of the space and a proper conversation."
+      primary={isChiro ? { label: cta.bookChiro, href: site.chiroBookingUrl } : undefined}
       secondary={{ label: 'What to expect', href: '/first-visit/' }}
     />
   </article>
@@ -246,6 +268,13 @@ const related = service.pairsWith.map((slug) => bySlug(slug)).filter(Boolean);
 
   .svc-actions {
     margin-top: 2rem;
+  }
+
+  .svc-actions-note {
+    margin-top: 0.85rem;
+    font-family: var(--font-display);
+    font-size: 0.84rem;
+    color: var(--ink-soft);
   }
 
   .svc-hero-media .media {

@@ -46,6 +46,13 @@ export const site = {
      carries the phone number, so nobody hits a dead end. */
   bookingUrl: '/contact/#book',
 
+  /* Chiropractic appointments are not booked through Boulevard. They are
+     scheduled with Dr. Candy, LLC directly, in the ChiroTouch patient portal.
+     Every "Book an Appointment" control on a chiropractic page points here.
+     It is an external link, so it opens in a new tab and never carries
+     [data-blvd-book]. */
+  chiroBookingUrl: 'https://patient.chirotouch.com/DrCandyLLC',
+
   social: [
     // TODO: replace handles, or delete a row to remove the icon.
     { label: 'Instagram', href: 'https://www.instagram.com/', icon: 'instagram' },
@@ -86,9 +93,12 @@ export const nav: NavItem[] = [
   { label: 'Contact', href: '/contact/' },
 ];
 
-/* One label per intent, used everywhere. Booking is always "Book a Visit". */
+/* One label per intent, used everywhere. Booking is always "Book a Visit";
+   chiropractic booking, which goes to the patient portal, is always
+   "Book an Appointment". */
 export const cta = {
   book: 'Book a Visit',
+  bookChiro: 'Book an Appointment',
   services: 'Explore Services',
   memberships: 'See Memberships',
 } as const;

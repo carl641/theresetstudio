@@ -65,6 +65,7 @@ Everything below is a placeholder. The site is wired so each item is a one-line 
 | Opening hours | `src/data/site.ts` → `hours` | A day with `open: null` renders as "By appointment". |
 | Social handles | `src/data/site.ts` → `social` | Delete a row to remove the icon. |
 | Booking fallback link | `src/data/site.ts` → `bookingUrl` | Where booking links point when the overlay cannot open, meaning no JavaScript or a blocked injector. Defaults to the booking section on the contact page, which carries the phone number. |
+| Chiropractic booking link | `src/data/site.ts` → `chiroBookingUrl` | The Dr. Candy, LLC patient portal on ChiroTouch. Every "Book an Appointment" control on a chiropractic page points here. |
 | Membership pricing | `src/data/memberships.ts` | Set a tier's `price` to `null` to render "Pricing on request" instead of a number. |
 | Session durations | `src/data/services.ts` → `duration` | Typical lengths per modality. Confirm against your booking grid. |
 | Production domain | `astro.config.mjs` → `site` | Drives canonical URLs, Open Graph tags and `sitemap-index.xml`. Also update `public/robots.txt`. |
@@ -197,6 +198,25 @@ blocked injector degrades to an ordinary navigation to `bookingUrl`. Booking **b
 nowhere to go, so they reveal the `[data-blvd-fallback]` note on the contact page instead of dying
 quietly, and they are hidden outright when JavaScript is off. Both paths land the visitor on the
 phone number rather than a dead end, and both are covered by `npm run test:smoke`.
+
+### Chiropractic booking
+
+Chiropractic appointments are not booked through Boulevard. They are scheduled with Dr. Candy,
+LLC directly in the ChiroTouch patient portal, which is `chiroBookingUrl` in `src/data/site.ts`.
+The six chiropractic service pages, the chiropractic band on the services index, the practitioner
+section on the about page and the booking section on the contact page all carry a
+"Book an Appointment" link to it. On the chiropractic service pages it replaces the Boulevard
+button, in the hero and in the closing band, so a visitor is never sent to a system that cannot
+book the thing on the page.
+
+```html
+<a href={site.chiroBookingUrl} class="btn" target="_blank" rel="noopener">{cta.bookChiro}</a>
+```
+
+It is an ordinary external link: it opens in a new tab and must never carry `data-blvd-book`, or
+the delegated click handler would open the overlay instead. `CtaBand` takes a `primary` prop for
+the same purpose. `npm run test:smoke` checks that the link is present on each of those pages,
+that clicking it leaves the overlay closed, and that recovery pages still open the overlay.
 
 ### Accessibility
 

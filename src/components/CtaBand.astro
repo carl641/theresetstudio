@@ -6,6 +6,12 @@ import { url } from '../lib/url';
 interface Props {
   heading?: string;
   body?: string;
+  /**
+   * Primary action. Defaults to the Boulevard "Book a Visit" button. Pass one
+   * to send visitors somewhere else instead, such as the chiropractic patient
+   * portal. An absolute URL is treated as external and opens in a new tab.
+   */
+  primary?: { label: string; href: string };
   /** Secondary action. Omit for a single-action band. */
   secondary?: { label: string; href: string };
 }
@@ -13,8 +19,11 @@ interface Props {
 const {
   heading = 'Come in once and feel the difference.',
   body = 'First visits start with a walkthrough of the studio and a conversation about what you are actually trying to change. No pressure, no packages pushed at the door.',
+  primary,
   secondary = { label: 'What to expect', href: '/first-visit/' },
 } = Astro.props;
+
+const primaryIsExternal = primary ? /^https?:\/\//.test(primary.href) : false;
 ---
 
 <section class="cta-band">
@@ -26,7 +35,22 @@ const {
       <h2>{heading}</h2>
       <p>{body}</p>
       <div class="cta-actions">
-        <a href={url(site.bookingUrl)} class="btn btn-on-dark" data-blvd-book>{cta.book}</a>
+        {
+          primary ? (
+            <a
+              href={url(primary.href)}
+              class="btn btn-on-dark"
+              target={primaryIsExternal ? '_blank' : undefined}
+              rel={primaryIsExternal ? 'noopener' : undefined}
+            >
+              {primary.label}
+            </a>
+          ) : (
+            <a href={url(site.bookingUrl)} class="btn btn-on-dark" data-blvd-book>
+              {cta.book}
+            </a>
+          )
+        }
         {secondary && <a href={url(secondary.href)} class="btn btn-ghost-on-dark">{secondary.label}</a>}
       </div>
     </Reveal>

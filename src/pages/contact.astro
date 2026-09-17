@@ -203,6 +203,10 @@ const directionsHref = hasAddress
           Chiropractic appointments with {site.practitioner.name} are scheduled separately within
           studio hours. Booking a recovery service first is fine, and we will fit the two together.
         </p>
+        <a href={site.chiroBookingUrl} class="link book-chiro" target="_blank" rel="noopener">
+          {cta.bookChiro}
+          <Icon name="ph:arrow-up-right" size={16} />
+        </a>
       </Reveal>
     </div>
   </section>
@@ -455,6 +459,12 @@ const directionsHref = hasAddress
     font-size: 0.9rem;
     color: var(--ink-soft);
     max-width: 48ch;
+  }
+
+  /* Chiropractic booking lives in the patient portal, not the overlay. */
+  .book-chiro {
+    margin-top: 0.9rem;
+    font-size: 0.92rem;
   }
 
   @media (min-width: 940px) {

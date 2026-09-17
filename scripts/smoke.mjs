@@ -50,6 +50,42 @@ await p.goto('http://localhost:4321/contact/', { waitUntil: 'networkidle' });
 await p.click('#book button[data-blvd-book]');
 await p.waitForTimeout(150);
 ok('contact page book button opens the overlay', (await p.evaluate(() => window.__blvd.length)) === 1);
+
+// Chiropractic pages book through the ChiroTouch patient portal, not the
+// overlay. The link must be a plain external anchor that the Boulevard click
+// handler leaves alone, and recovery pages must still carry the overlay trigger.
+const chiroPortal = 'https://patient.chirotouch.com/DrCandyLLC';
+const portalLinks = (page) => page.locator(`a[href="${chiroPortal}"]`);
+// Stubbed for the same reason the injector is blocked: the test must not
+// depend on ChiroTouch being reachable.
+await ctx.route('https://patient.chirotouch.com/**', (route) =>
+  route.fulfill({ status: 200, contentType: 'text/html', body: '<title>portal stub</title>' }));
+for (const path of ['/services/chiropractic-adjustments/', '/services/', '/about/', '/contact/']) {
+  await p.goto('http://localhost:4321' + path, { waitUntil: 'networkidle' });
+  const n = await portalLinks(p).count();
+  ok(`${path} links to the chiropractic patient portal (${n})`, n >= 1);
+  const hijacked = await p.locator(`a[href="${chiroPortal}"][data-blvd-book]`).count();
+  ok(`${path} portal link is not wired to the overlay`, hijacked === 0);
+  const newTab = await portalLinks(p).first().getAttribute('target');
+  ok(`${path} portal link opens in a new tab`, newTab === '_blank');
+}
+await p.goto('http://localhost:4321/services/chiropractic-adjustments/', { waitUntil: 'networkidle' });
+ok('chiropractic service page has no overlay trigger',
+   (await p.locator('main [data-blvd-book]').count()) === 0);
+const opened = await p.evaluate(() => window.__blvd.length);
+const [popup] = await Promise.all([
+  ctx.waitForEvent('page'),
+  portalLinks(p).first().click(),
+]);
+await popup.waitForLoadState('domcontentloaded').catch(() => {});
+ok('clicking the portal link does not open the overlay',
+   (await p.evaluate(() => window.__blvd.length)) === opened);
+ok('clicking the portal link opens the portal', popup.url().startsWith(chiroPortal));
+await popup.close();
+await p.goto('http://localhost:4321/services/contrast-therapy/', { waitUntil: 'networkidle' });
+ok('recovery service page keeps the overlay trigger',
+   (await p.locator('main [data-blvd-book]').count()) >= 1);
+ok('recovery service page has no portal link', (await portalLinks(p).count()) === 0);
 await ctx.close();
 
 // Same pages with no Boulevard at all: links still go somewhere useful and the
